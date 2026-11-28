@@ -19,7 +19,7 @@ Personal site of Dr. Peter Phua: one page about Peter, plus forwarding pages for
 | `data/posts.json` | Posts: Ghost slug → Substack slug, title, subtitle, date, kind |
 | `build.py` | Writes everything into `docs/` (homepage, forwarding pages, 404, sitemap, robots, CNAME) |
 | `docs/` | The published site (GitHub Pages: branch `main`, folder `/docs`) |
-| `docs/assets/plate-*.webp` | The portrait split into its two inks (Ember + Char), stacked with `mix-blend-mode: multiply` |
+| `docs/assets/cut-*.webp` | The portrait as a die-cut riso sticker: paper die-cut + Ember ink + Char ink layers (`cut-*.webp`), stacked with `mix-blend-mode: multiply` |
 | `docs/assets/covers/` | Post covers for the hover preview |
 
 ## Build
@@ -35,11 +35,11 @@ To add a post, add a row to `data/posts.json` (newest first) with its cover in `
 
 The page follows the Riso Ember brand: Bone `#FAF7F3`, Ember `#FF4F00` and Char `#140B07`, set in Instrument Serif, Inter and JetBrains Mono.
 
-- **On load:** registration marks draw in, the ember plate lands, and the ink plate rolls on. Then the name prints letter by letter.
-- **Live:** the two plates misregister slightly with the pointer (with scroll on phones). A canvas halftone halo ripples out from the printed sun and swells under the cursor.
+- **On load:** registration marks draw in, the sticker lands, its ember and ink layers settle into register, and the name prints letter by letter.
+- **Live:** the two ink layers misregister slightly with the pointer, and a soft warm glow drifts behind the portrait.
 - **Scrolling:** a sticky glass bar with a scroll-progress line, a ticker, rows that rise in, a halftone wash on row hover, a post-cover preview that trails the cursor, and a footer signature that settles into register.
 
-Everything respects `prefers-reduced-motion`, which gives a static print. The halo pauses when it's off screen.
+Everything respects `prefers-reduced-motion`, which gives a static print.
 
 ## DNS (Namecheap)
 
