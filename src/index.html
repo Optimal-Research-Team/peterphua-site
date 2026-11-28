@@ -208,6 +208,22 @@ h1 .ch { display: inline-block; }
 .posts a:hover .arr { color: var(--ember); transform: translateX(4px); }
 .more { margin: 22px 0 0; font-size: 15px; }
 
+/* On X: a mini feed in the same row language */
+.xfeed { max-width: 760px; }
+.xfeed a { display: grid; grid-template-columns: 40px minmax(0, 1fr) 18px; gap: 16px; padding: 20px 0; }
+.xfeed .av { width: 40px; height: 40px; border-radius: 50%; background: var(--wash) url(assets/avatar-96.jpg) center / cover; box-shadow: 0 0 0 1px var(--line); }
+.xfeed .bd { display: block; min-width: 0; }
+.xfeed .who { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; font: 400 12px/1.4 var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+.xfeed .who b { font: 500 14.5px/1.4 var(--sans); color: var(--ink); letter-spacing: -.005em; }
+.xfeed .pin { color: var(--ember-ink); letter-spacing: .08em; text-transform: uppercase; font-size: 11px; }
+.xfeed .tx { display: block; margin-top: 6px; color: var(--body); font-size: 16px; line-height: 1.5; transition: color .12s var(--ease); }
+.xfeed .tx > span { display: block; }
+.xfeed .tx > span + span { margin-top: 7px; }
+.xfeed .ln { display: block; margin-top: 8px; font: 400 12px/1.4 var(--mono); color: var(--ember-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.xfeed .arr { align-self: start; }
+.xfeed a:hover .tx { color: var(--ink); }
+.xfeed a:hover .arr { color: var(--ember); transform: translate(3px, -3px); }
+
 .links { max-width: 760px; }
 .links a { display: grid; grid-template-columns: 210px minmax(0, 1fr) 18px; align-items: baseline; gap: 18px; padding: 15px 0; }
 .links .s { color: var(--ink); font-weight: 500; transition: color .12s var(--ease), transform .3s var(--ease); }
@@ -302,6 +318,9 @@ h1 .ch { display: inline-block; }
   .posts .n { display: none; }
   .posts .m { grid-column: 1; grid-row: 2; }
   .posts .arr { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+  .xfeed a { grid-template-columns: 32px minmax(0, 1fr) 16px; gap: 12px; padding: 18px 0; }
+  .xfeed .av { width: 32px; height: 32px; }
+  .xfeed .tx { font-size: 15.5px; }
   .links a { grid-template-columns: minmax(0, 1fr) 16px; gap: 2px 14px; }
   .links .h { grid-column: 1; grid-row: 2; }
   .links .arr { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
@@ -392,8 +411,18 @@ h1 .ch { display: inline-block; }
       </div>
     </section>
 
+    <section class="block" id="on-x" aria-labelledby="on-x-h">
+      <h2 class="label reveal" id="on-x-h"><span>03</span>On X</h2>
+      <div>
+        <ul class="rows xfeed">
+{{XFEED}}
+        </ul>
+        <p class="more reveal">Follow <a href="https://x.com/{{X_HANDLE}}">@{{X_HANDLE}}</a> on X</p>
+      </div>
+    </section>
+
     <section class="block" id="elsewhere" aria-labelledby="elsewhere-h">
-      <h2 class="label reveal" id="elsewhere-h"><span>03</span>Elsewhere</h2>
+      <h2 class="label reveal" id="elsewhere-h"><span>04</span>Elsewhere</h2>
       <ul class="rows links">
         <li style="--i:0"><a href="{{BLOG}}/"><span class="s">Agentic Healthcare</span><span class="h">{{BLOG_HOST}}</span><span class="arr" aria-hidden="true">↗</span></a></li>
         <li style="--i:1"><a href="https://uncharteddinners.ca/"><span class="s">Uncharted dinners</span><span class="h">uncharteddinners.ca</span><span class="arr" aria-hidden="true">↗</span></a></li>

@@ -42,8 +42,26 @@ for i, p in enumerate(posts):
         f'<span class="arr" aria-hidden="true">→</span></a></li>'
     )
 
+# "On X" mini feed: pinned post first, then the newest, from data/x.json
+xd = json.loads((ROOT / "data/x.json").read_text())
+xposts = sorted(xd["posts"], key=lambda p: (p["id"] != xd.get("pinned"), -int(p["id"])))[: xd.get("show", 3)]
+xrows = []
+for i, p in enumerate(xposts):
+    pin = '<span class="pin">Pinned</span>' if p["id"] == xd.get("pinned") else ""
+    label = p["link"].split("://", 1)[1].removeprefix("www.") if p.get("link") else ""
+    ln = f'<span class="ln">{html.escape(label)}</span>' if label else ""
+    xrows.append(
+        f'          <li style="--i:{i}"><a href="https://x.com/{xd["handle"]}/status/{p["id"]}">'
+        f'<span class="av" aria-hidden="true"></span>'
+        f'<span class="bd"><span class="who"><b>Peter Phua</b><span>@{xd["handle"]}</span>'
+        f'<time datetime="{p["date"]}">{fmt(p["date"])}</time>{pin}</span>'
+        f'<span class="tx">{"".join(f"<span>{html.escape(t)}</span>" for t in p["text"].split(chr(10) * 2))}</span>{ln}</span>'
+        f'<span class="arr" aria-hidden="true">↗</span></a></li>'
+    )
+
 page = (ROOT / "src/index.html").read_text()
-for k, v in {"{{WRITING}}": "\n".join(rows), "{{BLOG_HOST}}": BLOG_HOST, "{{BLOG}}": BLOG,
+for k, v in {"{{WRITING}}": "\n".join(rows), "{{XFEED}}": "\n".join(xrows), "{{X_HANDLE}}": xd["handle"],
+             "{{BLOG_HOST}}": BLOG_HOST, "{{BLOG}}": BLOG,
              "{{SITE}}": SITE, "{{YEAR}}": str(datetime.date.today().year)}.items():
     page = page.replace(k, v)
 assert "{{" not in page, "unfilled placeholder"

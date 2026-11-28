@@ -44,3 +44,7 @@ Everything respects `prefers-reduced-motion`, which gives a static print.
 ## DNS (Namecheap)
 
 The apex has A records to 185.199.108–111.153, and `www` has a CNAME to `optimal-research-team.github.io`. `docs/CNAME` = `www.peterphua.ca`.
+
+## On X (mini feed)
+
+Section 03 shows the pinned post plus the newest posts from [@PeterPhuaAI](https://x.com/PeterPhuaAI), rendered at build time from `data/x.json` (no X embed script, no API key). To refresh: add the new post's `id` (the number in its x.com/…/status/ URL), `date`, `text` and optional `link` to `data/x.json`, change `pinned` if needed, then `python3 build.py --cname` and push. `show` sets how many posts appear (default 3).
