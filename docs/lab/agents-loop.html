@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agents at work</title>
+  <meta name="robots" content="noindex">
+  <style>
+    @font-face { font-family: "Instrument Serif"; font-style: normal; src: url(/assets/fonts/instrument-serif-normal-latin.woff2) format("woff2"); }
+    @font-face { font-family: "Instrument Serif"; font-style: italic; src: url(/assets/fonts/instrument-serif-italic-latin.woff2) format("woff2"); }
+    @font-face { font-family: "JetBrains Mono"; font-weight: 400 700; src: url(/assets/fonts/jetbrains-mono-normal-latin.woff2) format("woff2"); }
+    html, body { margin: 0; background: #FAF7F3; }
+    canvas { display: block; width: 100%; height: auto; }
+    #status { display: none; }
+    html, body { overflow: hidden; }
+  </style>
+</head>
+<body>
+  <canvas id="out"></canvas>
+  <div id="status">rendering…</div>
+<script>
+/*
+ * Print shader adapted from Subframe Motion "Riso overprint" (slug riso-overprint).
+ * Copyright (c) 2026 Subframe. MIT License.
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.
+ * hash/hash4 adapted from "Hash without Sine", Copyright (c) 2014 David Hoskins, MIT License.
+ *
+ * "Agents at work": a seamless loop for the blog's welcome page and header. Ember agents
+ * circulate the patient's journey (the same order as the "Where Watson fits" flow chart),
+ * vanish into each station and come out the other side. The physician's box never lights up:
+ * the agents bring information, the decision stays human.
+ */
+const q = new URLSearchParams(location.search);
+const W = Number(q.get('w') || 1600);
+const H = Number(q.get('h') || 900);
+const T = 6;                                   // seconds per loop
+const SQUARE = W / H < 1.3;
+const TITLE = q.has('title') ? q.get('title') === '1' : SQUARE;
+const SAVE = q.get('save') === '1';
+const FPS = Number(q.get('fps') || 20);
+const NAME = q.get('name') || `agents-loop-${W}x${H}`;
+const u = Math.min(W, H * 16 / 9) / 1600;      // type and stroke scale
+const SERIF = '"Instrument Serif", Georgia, serif';
+const MONO = '"JetBrains Mono", ui-monospace, monospace';
+const TAU = Math.PI * 2;
+
+// ---- geometry ------------------------------------------------------------------------
+const R = SQUARE ? { x0: 0.12 * W, x1: 0.88 * W, y0: 0.30 * H, y1: 0.84 * H } : { x0: 0.10 * W, x1: 0.90 * W, y0: 0.33 * H, y1: 0.86 * H };
+const rc = Math.min(R.x1 - R.x0, R.y1 - R.y0) * 0.2;
+const midY = (R.y0 + R.y1) / 2;
+// sample the rounded rectangle clockwise, starting at the left middle (the patient)
+const track = (() => {
+  const pts = [];
+  const seg = (x0, y0, x1, y1, n) => { for (let i = 0; i < n; i++) pts.push([x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n]); };
+  const arc = (cx, cy, a0, a1, n) => { for (let i = 0; i < n; i++) { const a = a0 + (a1 - a0) * i / n; pts.push([cx + rc * Math.cos(a), cy + rc * Math.sin(a)]); } };
+  seg(R.x0, midY, R.x0, R.y0 + rc, 200);
+  arc(R.x0 + rc, R.y0 + rc, Math.PI, 1.5 * Math.PI, 120);
+  seg(R.x0 + rc, R.y0, R.x1 - rc, R.y0, 600);
+  arc(R.x1 - rc, R.y0 + rc, 1.5 * Math.PI, 2 * Math.PI, 120);
+  seg(R.x1, R.y0 + rc, R.x1, R.y1 - rc, 300);
+  arc(R.x1 - rc, R.y1 - rc, 0, 0.5 * Math.PI, 120);
+  seg(R.x1 - rc, R.y1, R.x0 + rc, R.y1, 600);
+  arc(R.x0 + rc, R.y1 - rc, 0.5 * Math.PI, Math.PI, 120);
+  seg(R.x0, R.y1 - rc, R.x0, midY, 200);
+  const cum = [0];
+  for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+  const L = cum[cum.length - 1] + Math.hypot(pts[0][0] - pts.at(-1)[0], pts[0][1] - pts.at(-1)[1]);
+  const at = s => { s = ((s % L) + L) % L; let lo = 0, hi = cum.length - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (cum[m] <= s) lo = m; else hi = m - 1; } return pts[lo]; };
+  const sOf = (x, y) => { let best = 0, bd = 1e9; pts.forEach((p, i) => { const d = (p[0] - x) ** 2 + (p[1] - y) ** 2; if (d < bd) { bd = d; best = i; } }); return cum[best]; };
+  return { pts, L, at, sOf };
+})();
+const lx = f => R.x0 + (R.x1 - R.x0) * f;
+const STATIONS = [
+  { label: 'PATIENT', kind: 'patient', x: R.x0, y: midY },
+  { label: 'INTAKE CALL', x: lx(0.3), y: R.y0 },
+  { label: 'CHART PREP', x: lx(0.7), y: R.y0 },
+  { label: 'PHYSICIAN', kind: 'md', x: R.x1, y: midY },
+  { label: 'VISIT NOTE', x: lx(0.7), y: R.y1 },
+  { label: 'FOLLOW-UP', x: lx(0.3), y: R.y1 }
+].map(st => ({ ...st, s: track.sOf(st.x, st.y) }));
+const chipPx = (SQUARE ? 44 : 34) * u, chipH = chipPx * 2.3, chipPad = chipPx * 0.85;
+const measureCtx = document.createElement('canvas').getContext('2d');
+const tw = (str, size, style) => { measureCtx.font = `${style} ${size}px ${MONO}`; measureCtx.letterSpacing = `${0.1 * size}px`; return measureCtx.measureText(str).width; };
+STATIONS.forEach(st => {
+  const w = tw(st.label, chipPx, '700') + 2 * chipPad + (st.kind === 'md' ? 16 * u : 0);
+  st.box = { x: st.x - w / 2, y: st.y - chipH / 2, w, h: chipH, r: st.kind === 'patient' ? chipH / 2 : 12 * u };
+});
+const chart = STATIONS[2];
+const spur = { x0: (R.x0 + R.x1) / 2 - (SQUARE ? 0 : 0.08 * W), y0: (SQUARE ? 0.16 : 0.15) * H, label: 'FAXES · LABS · REFERRALS' };
+const spurAt = f => { // quadratic curve from the spur label down into the chart chip
+  const x0 = spur.x0, y0 = spur.y0 + 30 * u, x2 = chart.x, y2 = chart.box.y, cx = chart.x, cy = y0;
+  const a = (1 - f) * (1 - f), b = 2 * (1 - f) * f, c = f * f;
+  return [a * x0 + b * cx + c * x2, a * y0 + b * cy + c * y2];
+};
+
+// ---- agents ----------------------------------------------------------------------------
+const N = 5, M = 2;                     // five agents; each covers 2/5 of the loop per cycle, so the loop is seamless
+const inBox = (x, y, pad = 4 * u) => STATIONS.some(st => x > st.box.x - pad && x < st.box.x + st.box.w + pad && y > st.box.y - pad && y < st.box.y + st.box.h + pad);
+const phase = (() => { // start where no agent sits on a station, so the first frame reads as a still
+  let best = 0, bestScore = -1;
+  for (let k = 0; k < 200; k++) {
+    const ph = track.L * k / 200 / N;
+    const score = Math.min(...Array.from({ length: N }, (_, i) => Math.min(...STATIONS.map(st => { const p = track.at(ph + track.L * i / N); return Math.hypot(p[0] - st.x, p[1] - st.y); }))));
+    if (score > bestScore) { bestScore = score; best = ph; }
+  }
+  return best;
+})();
+const agentS = (i, t) => phase + track.L * i / N + (M * track.L / N) * (t / T);
+const pulseOf = (st, t) => {
+  if (st.kind === 'md') return 0;
+  let p = 0;
+  for (let i = 0; i < N; i++) {
+    let d = ((agentS(i, t) - st.s) % track.L + track.L) % track.L; if (d > track.L / 2) d -= track.L;
+    p = Math.max(p, Math.exp(-(((d - 20 * u) / (70 * u)) ** 2)));
+  }
+  return p;
+};
+
+// ---- plates (white = ink) --------------------------------------------------------------
+function plate() { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; }
+const cTone = plate(), cChar = plate(), cEmber = plate();
+const grey = v => { const g = Math.round(255 * v); return `rgb(${g},${g},${g})`; };
+function rr(x, b) { x.beginPath(); x.roundRect(b.x, b.y, b.w, b.h, b.r); }
+function txt(x, str, size, family, cx, y, style = '', tracking = 0, align = 'center') {
+  x.font = `${style} ${size}px ${family}`.trim(); x.letterSpacing = `${tracking * size}px`; x.textBaseline = 'alphabetic';
+  const w = x.measureText(str).width - tracking * size;
+  x.fillText(str, align === 'center' ? cx - w / 2 : align === 'right' ? cx - w : cx, y); return w;
+}
+function draw(t) {
+  const tone = cTone.getContext('2d'), ch = cChar.getContext('2d'), em = cEmber.getContext('2d');
+  [tone, ch, em].forEach(x => { x.fillStyle = '#000'; x.fillRect(0, 0, W, H); x.fillStyle = '#fff'; x.strokeStyle = '#fff'; x.lineCap = 'round'; x.lineJoin = 'round'; });
+
+  // Char: the journey, the spur, the stations, the type
+  ch.lineWidth = 2.6 * u;
+  ch.beginPath(); track.pts.forEach(([px, py], i) => (i ? ch.lineTo(px, py) : ch.moveTo(px, py))); ch.closePath(); ch.stroke();
+  ch.setLineDash([10 * u, 9 * u]); ch.beginPath();
+  for (let k = 0; k <= 60; k++) { const [px, py] = spurAt(k / 60); k ? ch.lineTo(px, py) : ch.moveTo(px, py); }
+  ch.stroke(); ch.setLineDash([]);
+  txt(ch, spur.label, (SQUARE ? 30 : 26) * u, MONO, spur.x0, spur.y0, '500', 0.14);
+  STATIONS.forEach(st => {
+    ch.fillStyle = '#000'; rr(ch, st.box); ch.fill(); ch.fillStyle = '#fff';
+    ch.lineWidth = st.kind === 'md' ? 7 * u : 2.6 * u; rr(ch, st.box); ch.stroke();
+    txt(ch, st.label, chipPx, MONO, st.x, st.y + chipPx * 0.36, '700', 0.1);
+  });
+  let accent = null;
+  if (TITLE) {
+    // stacked wordmark, centred inside the ring and clear of the side stations
+    const cy = midY, big = (SQUARE ? 150 : 104) * u;
+    txt(ch, 'ESSAYS ON AI AGENTS IN CANADIAN HEALTHCARE', 26 * u, MONO, W / 2, cy - big * 0.98 - 34 * u, '500', 0.16);
+    ch.font = `${big}px ${SERIF}`; ch.letterSpacing = `${-0.012 * big}px`;
+    const wH = ch.measureText('Healthcare').width; ch.fillText('Healthcare', W / 2 - wH / 2, cy + big * 0.74);
+    accent = { y: cy - big * 0.1, big };
+    txt(ch, 'BY DR. PETER PHUA', 26 * u, MONO, W / 2, cy + big * 0.74 + 74 * u, '500', 0.16);
+  }
+
+  // Tone: halftone trails behind each agent
+  tone.filter = `blur(${Math.max(1, 1.4 * u)}px)`;
+  const trail = (pos, n) => { for (let k = n; k >= 1; k--) { const [px, py] = pos(k); tone.fillStyle = grey(0.5 * (1 - k / (n + 1))); tone.beginPath(); tone.arc(px, py, 18 * u, 0, TAU); tone.fill(); } };
+  for (let i = 0; i < N; i++) trail(k => track.at(agentS(i, t) - k * 9 * u), 16);
+  const spurF = [((t / (T / 2)) % 1), ((t / (T / 2) + 0.5) % 1)];
+  spurF.forEach(f => { const fade = Math.min(1, f * 6, (1 - f) * 6); if (fade > 0.05) trail(k => spurAt(Math.max(0, f - k * 0.018)), 10); });
+  tone.filter = 'none';
+
+  // Ember: the agents, the station pulses, the italic accent
+  for (let i = 0; i < N; i++) { const [px, py] = track.at(agentS(i, t)); em.beginPath(); em.arc(px, py, 12 * u, 0, TAU); em.fill(); }
+  spurF.forEach(f => { const r = 11 * u * Math.min(1, f * 6, (1 - f) * 6); if (r > 1) { const [px, py] = spurAt(f); em.beginPath(); em.arc(px, py, r, 0, TAU); em.fill(); } });
+  // agents vanish into stations: clear tone and ember inside every chip
+  [tone, em].forEach(x => { x.fillStyle = '#000'; STATIONS.forEach(st => { rr(x, st.box); x.fill(); }); x.fillStyle = '#fff'; });
+  STATIONS.forEach(st => {
+    const p = pulseOf(st, t);
+    if (p > 0.04) { em.lineWidth = 8 * u * p; const g = 9 * u; rr(em, { x: st.box.x - g, y: st.box.y - g, w: st.box.w + 2 * g, h: st.box.h + 2 * g, r: st.box.r + g }); em.stroke(); }
+  });
+  if (accent) { em.font = `italic ${accent.big}px ${SERIF}`; em.letterSpacing = `${-0.012 * accent.big}px`; const wA = em.measureText('Agentic').width; em.fillText('Agentic', W / 2 - wA / 2, accent.y); }
+}
+
+const VERT = `attribute vec2 p; void main(){ gl_Position = vec4(p, 0., 1.); }`;
+const FRAG = `
+precision highp float;
+uniform vec2 u_res;
+uniform sampler2D u_tone;
+uniform sampler2D u_char;
+uniform sampler2D u_ember;
+vec4 plates(vec2 uv) { return vec4(texture2D(u_tone, uv).r, texture2D(u_char, uv).r, texture2D(u_ember, uv).r, 0.); }
+uniform float u_cell;
+uniform float u_angle;
+uniform float u_mode;
+uniform float u_ink;
+uniform float u_px;
+
+const vec3 PAPER = vec3(.980, .969, .953);
+const vec3 EMBER = vec3(1., .31, 0.);
+const vec3 CHAR = vec3(.078, .043, .027);
+
+float hash(vec2 p) {
+  vec3 q = fract(p.xyx * .1031);
+  q += dot(q, q.yzx + 33.33);
+  return fract((q.x + q.y) * q.z);
+}
+vec4 hash4(vec2 p) {
+  vec4 q = fract(p.xyxy * vec4(.1031, .103, .0973, .1099));
+  q += dot(q, q.wzxy + 33.33);
+  return fract((q.xxyz + q.yzzw) * q.zywx);
+}
+float noise(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  f = f * f * (3. - 2. * f);
+  return mix(mix(hash(i), hash(i + vec2(1., 0.)), f.x), mix(hash(i + vec2(0., 1.)), hash(i + 1.), f.x), f.y);
+}
+
+// Stochastic grain (Subframe): each perforated cell prints a slightly spread dot.
+float screenFM(vec2 q, float tone, vec2 seed, float aa) {
+  vec2 i = floor(q);
+  vec2 f = fract(q);
+  float spread = mix(.40, .62, u_ink);
+  tone = pow(tone, mix(1.45, .9, u_ink));
+  tone += (noise(q / 2.7 + seed) - .5) * .22 * (1. - tone) * tone * 4.;
+  float swell = 1. + .6 * smoothstep(.78, 1., tone);
+  float cover = 0.;
+  vec2 corner = step(.5, f) - 1.;
+  for (int y = 0; y <= 1; y++) {
+    for (int x = 0; x <= 1; x++) {
+      vec2 n = corner + vec2(float(x), float(y));
+      vec4 h = hash4(i + n + seed);
+      float threshold = .03 + .94 * h.z;
+      float on = smoothstep(threshold - .03, threshold + .03, tone);
+      float radius = spread * (.75 + .5 * h.w) * sqrt(on) * swell;
+      vec2 center = n + .5 + (h.xy - .5) * .7;
+      cover = max(cover, 1. - smoothstep(radius - aa, radius + aa, length(f - center)));
+    }
+  }
+  return max(cover * smoothstep(.01, .04, tone), smoothstep(.975, .995, tone));
+}
+
+// Rotated AM dots, the brand halftone, with a little per-dot roughness.
+float screenAM(vec2 p, float tone, vec2 seed, float aa) {
+  float c = cos(u_angle), s = sin(u_angle);
+  vec2 q = mat2(c, -s, s, c) * p / u_cell;
+  vec2 i = floor(q);
+  vec2 f = fract(q);
+  tone = pow(tone, mix(1.25, .95, u_ink));
+  tone += (noise(q / 3.1 + seed) - .5) * .16 * (1. - tone) * tone * 4.;
+  float cover = 0.;
+  for (int y = -1; y <= 1; y++) {
+    for (int x = -1; x <= 1; x++) {
+      vec2 n = vec2(float(x), float(y));
+      vec4 h = hash4(i + n + seed);
+      vec2 center = n + .5 + (h.xy - .5) * .1;
+      float r = .7071 * sqrt(max(tone, 0.)) * (.9 + .2 * h.w);
+      cover = max(cover, 1. - smoothstep(r - aa, r + aa, length(f - center)));
+    }
+  }
+  // Bare paper prints nothing: no stray specks where the plate is empty.
+  return max(cover * smoothstep(.01, .04, tone), smoothstep(.97, .995, tone));
+}
+
+void main() {
+  vec2 fc = gl_FragCoord.xy;
+  vec2 mid = .5 * u_res;
+  // The Ember drum is fed a touch out of register with the Char drum.
+  vec2 fo = mat2(1., .0011, -.0011, 1.) * (fc - mid) + mid + u_px * vec2(1.6, -1.1);
+  vec2 feed = fc / u_px;
+
+  vec4 pB = plates(fc / u_res);
+  vec4 pO = plates(fo / u_res);
+  float tooth = noise(feed / 1.4);
+  // Line art spreads with heavy ink and breaks up when the drum is starved.
+  float stroke = mix(.56, .34, u_ink);
+  float lineB = smoothstep(stroke - .12, stroke + .12, pB.g + (tooth - .5) * .2);
+  float lineO = smoothstep(stroke - .12, stroke + .12, pO.b + (tooth - .5) * .2);
+  float knockB = smoothstep(.3, .7, pB.a);
+  float knockO = smoothstep(.3, .7, pO.a);
+
+  float toneO = pO.r;
+  float coverO = u_mode < .5
+    ? screenAM(fo, toneO, vec2(13., 7.), 1. / u_cell)
+    : screenFM(fo / u_cell, toneO, vec2(13., 7.), .75 / u_cell);
+  coverO = max(coverO, lineO) * (1. - knockO);
+  float coverB = lineB * (1. - knockB);
+
+  // Ink lays down unevenly across the drum, in soft streaks along the paper feed.
+  float mottleO = noise(feed / vec2(120., 34.)) * .6 + noise(feed / vec2(26., 12.) + 17.) * .4;
+  float mottleB = noise(feed / vec2(120., 34.) + 41.) * .6 + noise(feed / vec2(26., 12.) + 63.) * .4;
+  // Pinholes: rare valleys in the paper tooth that the Ember drum never reaches.
+  vec2 pits = feed / 2.4;
+  vec4 pit = hash4(floor(pits) + vec2(91., 17.));
+  float pitRadius = (.12 + .16 * pit.w) * step(mix(.95, .997, sqrt(u_ink)), pit.z);
+  float bare = 1. - smoothstep(pitRadius - .15, pitRadius + .1, length(fract(pits) - .5 - (pit.xy - .5) * .3));
+  float density = mix(.72, 1., sqrt(u_ink));
+  float starved = mix(.26, .06, sqrt(u_ink));
+  float line = mix(.88, 1., sqrt(u_ink));
+  float tintO = density * (1. - starved + starved * mottleO) * (1. - .65 * bare);
+  float alphaO = mix(tintO, line * (.95 + .05 * mottleO), lineO);
+  float alphaB = line * (.95 + .05 * mottleB);
+
+  float formation = noise(feed / 38. + 9.);
+  vec3 color = PAPER * (1. + (formation - .5) * .03 + (tooth - .5) * .025);
+  color *= mix(vec3(1.), EMBER, coverO * alphaO);
+  color *= mix(vec3(1.), CHAR, coverB * alphaB);
+  gl_FragColor = vec4(color, 1.);
+}`;
+
+
+
+async function main() {
+  await Promise.all([`500 40px ${MONO}`, `700 40px ${MONO}`, `40px ${SERIF}`, `italic 40px ${SERIF}`].map(f => document.fonts.load(f)));
+  const canvas = document.getElementById('out');
+  canvas.width = W; canvas.height = H;
+  const gl = canvas.getContext('webgl', { preserveDrawingBuffer: true, premultipliedAlpha: false, antialias: false });
+  const sh = (type, srcText) => { const s = gl.createShader(type); gl.shaderSource(s, srcText); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
+  const prog = gl.createProgram();
+  gl.attachShader(prog, sh(gl.VERTEX_SHADER, VERT)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FRAG)); gl.linkProgram(prog); gl.useProgram(prog);
+  const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+  const loc = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  const U = n => gl.getUniformLocation(prog, n);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+  const texs = [cTone, cChar, cEmber].map((c, i) => {
+    const tx = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, tx);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    return tx;
+  });
+  gl.uniform1i(U('u_tone'), 0); gl.uniform1i(U('u_char'), 1); gl.uniform1i(U('u_ember'), 2);
+  gl.uniform2f(U('u_res'), W, H);
+  gl.uniform1f(U('u_cell'), Number(q.get('cell') || Math.max(4, 13 * W / 2400)));
+  gl.uniform1f(U('u_angle'), (22 * Math.PI) / 180);
+  gl.uniform1f(U('u_mode'), 0);
+  gl.uniform1f(U('u_ink'), Number(q.get('ink') || 0.6));
+  gl.uniform1f(U('u_px'), W / 1456);
+  gl.viewport(0, 0, W, H);
+  const frame = t => {
+    draw(t);
+    [cTone, cChar, cEmber].forEach((c, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, texs[i]); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); });
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  };
+  const status = document.getElementById('status');
+  if (SAVE) {
+    const n = Math.round(T * FPS);
+    for (let i = 0; i < n; i++) {
+      frame(i / FPS);
+      const blob = await new Promise(r => canvas.toBlob(r, 'image/png'));
+      await fetch(`/save/${NAME}-${String(i).padStart(4, '0')}.png`, { method: 'POST', body: blob });
+      status.textContent = `saved ${i + 1}/${n}`;
+    }
+    status.textContent += ' · done';
+    window.__done = true;
+    return;
+  }
+  if (q.has('t') || matchMedia('(prefers-reduced-motion: reduce)').matches) { frame(Number(q.get('t') || 0)); status.textContent = 'still'; window.__done = true; return; }
+  status.textContent = `${W}×${H} · ${T}s loop`;
+  // Site embed: capped at 24 fps, and only runs while the parent says the tile is on screen
+  // (postMessage {play}) and the tab is visible. Standalone it just plays.
+  const embedded = window.parent !== window;
+  let playing = !embedded, raf = 0, clock = 0, last = 0;
+  const STEP = 1000 / Number(q.get('live') || 24);
+  const tick = now => {
+    raf = 0;
+    if (!playing || document.hidden) { last = 0; return; }
+    if (!last) last = now;
+    if (now - last >= STEP) { clock += Math.min(now - last, 100); last = now; frame((clock / 1000) % T); }
+    raf = requestAnimationFrame(tick);
+  };
+  const go = () => { if (!raf && playing && !document.hidden) raf = requestAnimationFrame(tick); };
+  frame(0);
+  addEventListener('message', e => { if (e.origin === location.origin && e.data && 'play' in e.data) { playing = !!e.data.play; go(); } });
+  document.addEventListener('visibilitychange', go);
+  if (embedded) parent.postMessage({ agentsReady: true }, location.origin);
+  go();
+}
+main().catch(e => { document.getElementById('status').textContent = 'error: ' + e.message; window.__error = e.message; });
+</script>
+</body>
+</html>

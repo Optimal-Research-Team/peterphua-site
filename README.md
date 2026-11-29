@@ -61,3 +61,16 @@ Section 04 lists peer-reviewed papers from `data/research.json` (DOI, title, jou
 - The pointer misregistration writes `--mx/--my` on `#art` and `#sign` only, eases in a rAF loop that stops when settled, and skips elements that are off screen. The peek card's loop also stops when settled.
 - Infinite CSS loops (glow drift, ticker) pause when their section is off screen (`.idle`).
 - The sticker's drop-shadow sits on the static paper layer, so moving layers never re-run the filter.
+
+## Figures (section 05)
+
+Four small working models, all in the site's riso language and all lazy: each is built only when its tile comes within 200 px of the viewport, and anything that loops runs only while it's on screen.
+
+| Fig | What | How |
+|---|---|---|
+| 1 Agents at work | The brand lab's riso WebGL loop (faxes, labs and referrals carried around a visit) | `docs/lab/agents-loop.html` (adapted from `agentic-healthcare-brand/lab/figures/agents-loop.html`) in a same-origin iframe; 1280×720 on wide tiles, square with the wordmark on phones; capped at 24 fps (18 on touch); plays only when the parent posts `{play: true}` and the tab is visible |
+| 2 Outpatient capacity | Clinicians × hours × patients per hour; only the last dial moves (slider 0–30%, sweeps to 20% on first view; the fixed dials twitch and refuse) | HTML + inline SVG gauges |
+| 3 Faster, without more crashes | Incidents vs patients per hour; drag along "today" and the arrow finds the same safety on the "with AI agents" curve (illustrative curves, no numbers) | Inline SVG, pointer events |
+| 4 Lines of communication | n people need n(n−1)/2 lines; cycles 3 → 7 → 11 until touched, slider 2–12 | Inline SVG, elements built once per change and moved |
+
+Reduced motion: figures render their end state with no loops; the WebGL loop shows a still frame.
