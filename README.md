@@ -20,7 +20,7 @@ Personal site of Dr. Peter Phua: one page about Peter, plus forwarding pages for
 | `build.py` | Writes everything into `docs/` (homepage, forwarding pages, 404, sitemap, robots, CNAME) |
 | `docs/` | The published site (GitHub Pages: branch `main`, folder `/docs`) |
 | `docs/assets/cut-*-{640,920}.webp` | The portrait as a die-cut riso sticker: paper die-cut + Ember ink + Char ink layers, stacked with `mix-blend-mode: multiply`. Each layer is one flat colour whose information is all in alpha, so they're encoded with lossy alpha (`alpha_quality` 35, paper 70) at 640/920 px: ~110 KB for a phone, ~210 KB for a retina desktop |
-| `docs/assets/fonts/` | Self-hosted latin subsets of Instrument Serif, Inter and JetBrains Mono (OFL). `src/fonts.css` is inlined into both pages at build; the hero fonts are preloaded |
+| `docs/assets/fonts/` | Self-hosted latin subsets (OFL): Newsreader Display (wght 500 @ opsz 56, 24 KB) and Newsreader Text (wght 400 @ opsz 16, 22 KB), static cuts from Production Type's variable Newsreader, plus Inter. `src/fonts.css` is inlined into both pages at build, and all three are preloaded. Instrument Serif and JetBrains Mono stay only for the Figures WebGL iframe (`docs/lab/agents-loop.html`) |
 | `docs/assets/covers/` | Post covers (640 px) for the hover preview and the featured essay. `<slug>-1000.webp` is an optional larger copy used only by the featured card (retina desktops, phones) |
 | `docs/assets/uncharted-rooftop-{800,1200}.webp` | The Uncharted rooftop illustration for the Next dinner ticket (q72; 88 KB / 192 KB), lazy |
 
@@ -35,34 +35,46 @@ To add a post, add a row to `data/posts.json` (newest first) with its cover in `
 
 ## Motion
 
-The page follows the Riso Ember brand: Bone `#FAF7F3`, Ember `#FF4F00` and Char `#140B07`, set in Instrument Serif, Inter and JetBrains Mono.
+The page follows the Riso Ember brand: Bone `#FAF7F3`, Ember `#FF4F00` and Char `#140B07`. Type is in the Typography section below.
 
 - **On load:** registration marks draw in, the sticker lands, its ember and ink layers settle into register, and the name prints letter by letter.
 - **Live:** the two ink layers misregister slightly with the pointer, and a soft warm glow drifts behind the portrait.
 - **Scrolling:** a sticky glass bar with a scroll-progress line, a ticker, rows that rise in, a halftone wash on row hover, a post-cover preview that trails the cursor, and a footer signature that settles into register.
-- **Section titles:** each section's serif title prints once when it scrolls into view: the ember plate lands first, offset, then the ink slides onto it into register (letter by letter; the italic word reverses the plates).
+- **Section titles:** each section's serif title prints once when it scrolls into view: the ember plate lands first, offset, then the ink slides onto it into register, letter by letter.
 - **Prints:** the featured cover and the dinner illustration start as a two-plate riso halftone and print into full colour once, when ~45% of them is on screen.
 
 Everything respects `prefers-reduced-motion`, which gives a static print.
 
+## Typography (Nov 29, second pass)
+
+Peter's note on the first round: the type looked AI-generated. The tells were a condensed display serif with one italic Ember word in every heading, numbered mono labels in tracked capitals everywhere, Ember squares in front of kickers, and very large headings. Three editorial references (Works in Progress, Craig Mod, Asterisk) point the other way: one text serif carries the hierarchy through size and weight, meta is set in sentence case without tracking, and colour stays off the type.
+
+| Role | Face | Where |
+|---|---|---|
+| Display | Newsreader Display 500 (opsz 56) | The name (`min(7.4vw, 104px)` desktop, up to 84px on phones), section titles (34–48px), the featured title, ticket title, figure titles, the footer signature |
+| Reading | Newsreader Text 400 (opsz 16) | Hero lead, About prose (19.5px/1.6), essay and paper titles in the lists (20.5px), the ticket question, the ticker |
+| UI and meta | Inter 400–600 | Nav, rail labels, kickers, dates (tabular figures), fact labels, X posts, buttons, chart labels |
+
+Rules: no italics anywhere, no uppercase or letter-spaced labels, no section numbers, and Ember only on links, the prints, the ticker dots and the riso plates (the name's ink-in and the footer's offset ghost). Hierarchy is set by size and weight. The rail label sits on the title's baseline (grid `align-self: baseline`).
+
 ## Page order (design round, Nov 29)
 
-Hero → ticker → **01 About** (with the Next dinner ticket) → **02 Writing** (featured essay + 8 rows) → **03 Figures** → **04 On X** → **05 Research** → **06 Elsewhere** → signature.
+Hero → ticker → **About** (with the Next dinner ticket) → **Writing** (featured essay + 8 rows) → **Figures** → **On X** → **Research** → **Elsewhere** → signature. (The section numbers were dropped in the typography pass.)
 
-Each section has its small mono label (`01 ABOUT`) in the left rail and a large Instrument Serif title in the content column. The titles are new display copy and live in `src/index.html` (`<p class="title">`, one italic `<em>` word in Ember):
+Each section has a small sans label (`About`, `Writing`…) in the left rail, set on the baseline of a serif title in the content column. The titles are display copy Peter approved (Nov 29) and live in `src/index.html` (`<p class="title">`):
 
 | Section | Title |
 |---|---|
-| 01 About | Physician in *health tech* |
-| 02 Writing | Agentic *Healthcare* |
-| 03 Figures | The essays, *in motion* |
-| 04 On X | In *brief* |
-| 05 Research | Peripheral *nerves* |
-| 06 Elsewhere | Find me *online* |
+| About | Physician in health tech |
+| Writing | Agentic Healthcare |
+| Figures | The essays, in motion |
+| On X | In brief |
+| Research | Peripheral nerves |
+| Elsewhere | Find me online |
 
 ### Featured essay (`{{FEATURED}}`, built from `posts.json[0]`)
 
-The newest post sits above the rows as a print: its cover with an Ember offset plate and registration marks (desktop), a mono kicker (`Latest essay` + date), the title in serif, the subtitle in serif italic, and `Read ↗`. On desktop it breaks out of the content column to span the whole width (cover 58%, text 42%); below 900 px it stacks with the cover on top, so phones now see a cover. The whole card is one link (a stretched link on the title, so screen readers hear the title, not the whole card).
+The newest post sits above the rows as a print: its cover with an Ember offset plate and registration marks (desktop), a kicker (`Latest essay` + date), the title in Newsreader Display, the subtitle in Newsreader Text, and `Read ↗`. On desktop it breaks out of the content column to span the whole width (cover 58%, text 42%); below 900 px it stacks with the cover on top, so phones now see a cover. The whole card is one link (a stretched link on the title, so screen readers hear the title, not the whole card).
 
 ### Next dinner ticket (About)
 
@@ -85,11 +97,11 @@ The apex has A records to 185.199.108–111.153, and `www` has a CNAME to `optim
 
 ## On X (mini feed)
 
-Section 04 shows the pinned post plus the newest posts from [@PeterPhuaAI](https://x.com/PeterPhuaAI), rendered at build time from `data/x.json` (no X embed script, no API key). To refresh: add the new post's `id` (the number in its x.com/…/status/ URL), `date`, `text` and optional `link` to `data/x.json`, change `pinned` if needed, then `python3 build.py --cname` and push. `show` sets how many posts appear (default 3).
+The On X section shows the pinned post plus the newest posts from [@PeterPhuaAI](https://x.com/PeterPhuaAI), rendered at build time from `data/x.json` (no X embed script, no API key). To refresh: add the new post's `id` (the number in its x.com/…/status/ URL), `date`, `text` and optional `link` to `data/x.json`, change `pinned` if needed, then `python3 build.py --cname` and push. `show` sets how many posts appear (default 3).
 
 ## Research
 
-Section 05 lists peer-reviewed papers from `data/research.json` (DOI, title, journal, year, authors), each linking to its DOI, plus links to Google Scholar and ORCID. The build also emits a `ScholarlyArticle` JSON-LD graph whose author points at the site's `#person`, and the Person's `sameAs` includes both profiles. To add a paper, append it to `data/research.json` and rebuild.
+The Research section lists peer-reviewed papers from `data/research.json` (DOI, title, journal, year, authors), each linking to its DOI, plus links to Google Scholar and ORCID. The build also emits a `ScholarlyArticle` JSON-LD graph whose author points at the site's `#person`, and the Person's `sameAs` includes both profiles. To add a paper, append it to `data/research.json` and rebuild.
 
 ## Performance notes
 
@@ -100,7 +112,7 @@ Section 05 lists peer-reviewed papers from `data/research.json` (DOI, title, jou
 - The featured cover (640/1000 w) and the dinner illustration (800/1200 w) load through an IntersectionObserver ~700 px ahead, so neither is part of a phone's first load. Their halftone plates are built only after the image loads and removed after the one-time print. The title ink-in runs once per title and touches only `color`, `transform` and `text-shadow` on a few dozen letters.
 - The sticker's drop-shadow sits on the static paper layer, so moving layers never re-run the filter.
 
-## Figures (section 03)
+## Figures
 
 Four small working models, all in the site's riso language and all lazy: each is built only when its tile comes within 200 px of the viewport, and anything that loops runs only while it's on screen.
 
