@@ -1,0 +1,9 @@
+{
+  "scholar": "https://scholar.google.com/citations?user=hURk-1UAAAAJ",
+  "orcid": "https://orcid.org/0009-0006-2986-1404",
+  "papers": [
+    {"doi": "10.1111/jns5.12035", "title": "Functional recovery following peripheral nerve injury in the transgenic Thy1-GFP rat", "journal": "Journal of the Peripheral Nervous System", "year": 2013, "volume": "18", "issue": "3", "pages": "220-231", "authors": ["SWP Kemp", "PD Phua", "KN Stanoulis", "MD Wood", "EH Liu", "T Gordon", "GH Borschel"]},
+    {"doi": "10.2217/rme.12.105", "title": "Fibrin gels containing GDNF microspheres increase axonal regeneration after delayed peripheral nerve repair", "journal": "Regenerative Medicine", "year": 2013, "volume": "8", "issue": "1", "pages": "27-37", "authors": ["MD Wood", "T Gordon", "H Kim", "M Szynkaruk", "P Phua", "C Lafontaine", "SWP Kemp", "MS Shoichet", "GH Borschel"]},
+    {"doi": "10.1016/j.bjps.2012.03.037", "title": "Is the term “obstetrical brachial plexus palsy” obsolete? An international survey to assess consensus among peripheral nerve surgeons", "journal": "Journal of Plastic, Reconstructive & Aesthetic Surgery", "year": 2012, "volume": "65", "issue": "9", "pages": "1227-1232", "authors": ["PD Phua", "HA Al-Samkari", "GH Borschel"]}
+  ]
+}

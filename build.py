@@ -59,8 +59,31 @@ for i, p in enumerate(xposts):
         f'<span class="arr" aria-hidden="true">↗</span></a></li>'
     )
 
+# Research: peer-reviewed papers, linked by DOI, plus ScholarlyArticle structured data
+rd = json.loads((ROOT / "data/research.json").read_text())
+prows, pld = [], []
+for i, p in enumerate(sorted(rd["papers"], key=lambda p: -p["year"])):
+    first = p["authors"][0].endswith("Phua")
+    tag = '<span class="k">First author</span>' if first else ""
+    prows.append(
+        f'          <li style="--i:{i}"><a href="https://doi.org/{p["doi"]}">'
+        f'<span class="t">{html.escape(p["title"])}<small>{html.escape(p["journal"])}</small></span>'
+        f'<span class="m">{tag}<time datetime="{p["year"]}">{p["year"]}</time></span>'
+        f'<span class="arr" aria-hidden="true">↗</span></a></li>'
+    )
+    pld.append({
+        "@type": "ScholarlyArticle", "headline": p["title"], "datePublished": str(p["year"]),
+        "url": f'https://doi.org/{p["doi"]}', "sameAs": f'https://doi.org/{p["doi"]}',
+        "identifier": {"@type": "PropertyValue", "propertyID": "DOI", "value": p["doi"]},
+        "isPartOf": {"@type": "Periodical", "name": p["journal"]},
+        "author": [{"@id": f"{SITE}/#person"} if a.endswith("Phua") else {"@type": "Person", "name": a} for a in p["authors"]],
+    })
+research_ld = json.dumps({"@context": "https://schema.org", "@graph": pld}, ensure_ascii=False, indent=1)
+
 page = (ROOT / "src/index.html").read_text()
 for k, v in {"{{WRITING}}": "\n".join(rows), "{{XFEED}}": "\n".join(xrows), "{{X_HANDLE}}": xd["handle"],
+             "{{RESEARCH}}": "\n".join(prows), "{{RESEARCH_LD}}": research_ld,
+             "{{SCHOLAR}}": rd["scholar"], "{{ORCID}}": rd["orcid"],
              "{{BLOG_HOST}}": BLOG_HOST, "{{BLOG}}": BLOG,
              "{{SITE}}": SITE, "{{YEAR}}": str(datetime.date.today().year)}.items():
     page = page.replace(k, v)

@@ -48,7 +48,7 @@
     "jobTitle": "CMO",
     "worksFor": { "@type": "Organization", "name": "Inference Health", "url": "https://inferencehealth.com/" },
     "alumniOf": { "@type": "CollegeOrUniversity", "name": "McMaster University" },
-    "knowsAbout": ["Healthcare AI", "AI agents", "Family medicine", "Canadian health system"],
+    "knowsAbout": ["Healthcare AI", "AI agents", "Family medicine", "Canadian health system", "Peripheral nerve regeneration"],
     "sameAs": [
       "https://www.linkedin.com/in/peter-phua-87a710318/",
       "https://x.com/PeterPhuaAI",
@@ -58,6 +58,140 @@
       "https://www.agentic-healthcare.ca/about"
     ]
   }
+}
+</script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "ScholarlyArticle",
+   "headline": "Functional recovery following peripheral nerve injury in the transgenic Thy1-GFP rat",
+   "datePublished": "2013",
+   "url": "https://doi.org/10.1111/jns5.12035",
+   "sameAs": "https://doi.org/10.1111/jns5.12035",
+   "identifier": {
+    "@type": "PropertyValue",
+    "propertyID": "DOI",
+    "value": "10.1111/jns5.12035"
+   },
+   "isPartOf": {
+    "@type": "Periodical",
+    "name": "Journal of the Peripheral Nervous System"
+   },
+   "author": [
+    {
+     "@type": "Person",
+     "name": "SWP Kemp"
+    },
+    {
+     "@id": "https://www.peterphua.ca/#person"
+    },
+    {
+     "@type": "Person",
+     "name": "KN Stanoulis"
+    },
+    {
+     "@type": "Person",
+     "name": "MD Wood"
+    },
+    {
+     "@type": "Person",
+     "name": "EH Liu"
+    },
+    {
+     "@type": "Person",
+     "name": "T Gordon"
+    },
+    {
+     "@type": "Person",
+     "name": "GH Borschel"
+    }
+   ]
+  },
+  {
+   "@type": "ScholarlyArticle",
+   "headline": "Fibrin gels containing GDNF microspheres increase axonal regeneration after delayed peripheral nerve repair",
+   "datePublished": "2013",
+   "url": "https://doi.org/10.2217/rme.12.105",
+   "sameAs": "https://doi.org/10.2217/rme.12.105",
+   "identifier": {
+    "@type": "PropertyValue",
+    "propertyID": "DOI",
+    "value": "10.2217/rme.12.105"
+   },
+   "isPartOf": {
+    "@type": "Periodical",
+    "name": "Regenerative Medicine"
+   },
+   "author": [
+    {
+     "@type": "Person",
+     "name": "MD Wood"
+    },
+    {
+     "@type": "Person",
+     "name": "T Gordon"
+    },
+    {
+     "@type": "Person",
+     "name": "H Kim"
+    },
+    {
+     "@type": "Person",
+     "name": "M Szynkaruk"
+    },
+    {
+     "@id": "https://www.peterphua.ca/#person"
+    },
+    {
+     "@type": "Person",
+     "name": "C Lafontaine"
+    },
+    {
+     "@type": "Person",
+     "name": "SWP Kemp"
+    },
+    {
+     "@type": "Person",
+     "name": "MS Shoichet"
+    },
+    {
+     "@type": "Person",
+     "name": "GH Borschel"
+    }
+   ]
+  },
+  {
+   "@type": "ScholarlyArticle",
+   "headline": "Is the term “obstetrical brachial plexus palsy” obsolete? An international survey to assess consensus among peripheral nerve surgeons",
+   "datePublished": "2012",
+   "url": "https://doi.org/10.1016/j.bjps.2012.03.037",
+   "sameAs": "https://doi.org/10.1016/j.bjps.2012.03.037",
+   "identifier": {
+    "@type": "PropertyValue",
+    "propertyID": "DOI",
+    "value": "10.1016/j.bjps.2012.03.037"
+   },
+   "isPartOf": {
+    "@type": "Periodical",
+    "name": "Journal of Plastic, Reconstructive & Aesthetic Surgery"
+   },
+   "author": [
+    {
+     "@id": "https://www.peterphua.ca/#person"
+    },
+    {
+     "@type": "Person",
+     "name": "HA Al-Samkari"
+    },
+    {
+     "@type": "Person",
+     "name": "GH Borschel"
+    }
+   ]
+  }
+ ]
 }
 </script>
 <script>document.documentElement.classList.add('js')</script>
@@ -209,6 +343,8 @@ h1 .ch { display: inline-block; }
 .posts a:hover .n { color: var(--ember); }
 .posts a:hover .arr { color: var(--ember); transform: translateX(4px); }
 .more { margin: 22px 0 0; font-size: 15px; }
+.pubs a { grid-template-columns: minmax(0, 1fr) auto 18px; }
+.pubs .t { font-size: 16px; }
 
 /* On X: a mini feed in the same row language */
 .xfeed { max-width: 760px; }
@@ -433,15 +569,29 @@ h1 .ch { display: inline-block; }
       </div>
     </section>
 
+    <section class="block" id="research" aria-labelledby="research-h">
+      <h2 class="label reveal" id="research-h"><span>04</span>Research</h2>
+      <div>
+        <ul class="rows posts pubs">
+          <li style="--i:0"><a href="https://doi.org/10.1111/jns5.12035"><span class="t">Functional recovery following peripheral nerve injury in the transgenic Thy1-GFP rat<small>Journal of the Peripheral Nervous System</small></span><span class="m"><time datetime="2013">2013</time></span><span class="arr" aria-hidden="true">↗</span></a></li>
+          <li style="--i:1"><a href="https://doi.org/10.2217/rme.12.105"><span class="t">Fibrin gels containing GDNF microspheres increase axonal regeneration after delayed peripheral nerve repair<small>Regenerative Medicine</small></span><span class="m"><time datetime="2013">2013</time></span><span class="arr" aria-hidden="true">↗</span></a></li>
+          <li style="--i:2"><a href="https://doi.org/10.1016/j.bjps.2012.03.037"><span class="t">Is the term “obstetrical brachial plexus palsy” obsolete? An international survey to assess consensus among peripheral nerve surgeons<small>Journal of Plastic, Reconstructive &amp; Aesthetic Surgery</small></span><span class="m"><span class="k">First author</span><time datetime="2012">2012</time></span><span class="arr" aria-hidden="true">↗</span></a></li>
+        </ul>
+        <p class="more reveal">Peer-reviewed work on peripheral nerve injury and regeneration. Full list on <a href="https://scholar.google.com/citations?user=hURk-1UAAAAJ">Google Scholar</a> and <a href="https://orcid.org/0009-0006-2986-1404">ORCID</a>.</p>
+      </div>
+    </section>
+
     <section class="block" id="elsewhere" aria-labelledby="elsewhere-h">
-      <h2 class="label reveal" id="elsewhere-h"><span>04</span>Elsewhere</h2>
+      <h2 class="label reveal" id="elsewhere-h"><span>05</span>Elsewhere</h2>
       <ul class="rows links">
         <li style="--i:0"><a href="https://www.agentic-healthcare.ca/"><span class="s">Agentic Healthcare</span><span class="h">agentic-healthcare.ca</span><span class="arr" aria-hidden="true">↗</span></a></li>
         <li style="--i:1"><a href="https://uncharteddinners.ca/"><span class="s">Uncharted dinners</span><span class="h">uncharteddinners.ca</span><span class="arr" aria-hidden="true">↗</span></a></li>
         <li style="--i:2"><a href="https://www.linkedin.com/in/peter-phua-87a710318/"><span class="s">LinkedIn</span><span class="h">in/peter-phua-87a710318</span><span class="arr" aria-hidden="true">↗</span></a></li>
         <li style="--i:3"><a href="https://x.com/PeterPhuaAI"><span class="s">X</span><span class="h">@PeterPhuaAI</span><span class="arr" aria-hidden="true">↗</span></a></li>
         <li style="--i:4"><a href="https://substack.com/@peterphua"><span class="s">Substack</span><span class="h">@peterphua</span><span class="arr" aria-hidden="true">↗</span></a></li>
-        <li style="--i:5"><a href="https://inferencehealth.com/"><span class="s">Inference Health</span><span class="h">inferencehealth.com</span><span class="arr" aria-hidden="true">↗</span></a></li>
+        <li style="--i:5"><a href="https://scholar.google.com/citations?user=hURk-1UAAAAJ"><span class="s">Google Scholar</span><span class="h">scholar.google.com</span><span class="arr" aria-hidden="true">↗</span></a></li>
+        <li style="--i:6"><a href="https://orcid.org/0009-0006-2986-1404"><span class="s">ORCID</span><span class="h">0009-0006-2986-1404</span><span class="arr" aria-hidden="true">↗</span></a></li>
+        <li style="--i:7"><a href="https://inferencehealth.com/"><span class="s">Inference Health</span><span class="h">inferencehealth.com</span><span class="arr" aria-hidden="true">↗</span></a></li>
       </ul>
     </section>
   </div>
