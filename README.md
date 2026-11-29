@@ -74,3 +74,10 @@ Four small working models, all in the site's riso language and all lazy: each is
 | 4 Lines of communication | n people need n(n−1)/2 lines; cycles 3 → 7 → 11 until touched, slider 2–12 | Inline SVG, elements built once per change and moved |
 
 Reduced motion: figures render their end state with no loops; the WebGL loop shows a still frame.
+
+## QA scripts (headless Chrome, no dependencies; Node 22)
+
+- `node tools/qa-weight.mjs <url> <w> <h> <dpr> <mobile 0|1> [1]` — bytes by type, request count, FCP/LCP; with a trailing `1`, also times the first Writing hover until its cover shows.
+- `node tools/qa-shot.mjs <url> <selector> <out.png> <w> <h> <dpr> <mobile 0|1> [waitMs] [js]` — scrolls the element into view (so lazy figures build), optionally runs JS, screenshots just that element, and prints any console errors.
+
+Baselines (Nov 29, live): phone 390×844@3 ≈ 334 KB first load, desktop 1440×900@2 ≈ 555 KB including idle-prefetched covers, first hover → cover ≈ 20 ms.
