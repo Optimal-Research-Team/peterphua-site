@@ -118,4 +118,13 @@ Reduced motion: figures render their end state with no loops; the WebGL loop sho
 - `node tools/qa-weight.mjs <url> <w> <h> <dpr> <mobile 0|1> [1]` — bytes by type, request count, FCP/LCP; with a trailing `1`, also times the first Writing hover until its cover shows.
 - `node tools/qa-shot.mjs <url> <selector> <out.png> <w> <h> <dpr> <mobile 0|1> [waitMs] [js]` — scrolls the element into view (so lazy figures build), optionally runs JS, screenshots just that element, and prints any console errors.
 
-Baselines (Nov 29, live): phone 390×844@3 ≈ 334 KB first load, desktop 1440×900@2 ≈ 555 KB including idle-prefetched covers, first hover → cover ≈ 20 ms.
+Baselines (live, measured with `tools/qa-weight.mjs`):
+
+| | Before the design round (Nov 29, 953db4e) | After (Nov 29, 52a36a9) |
+|---|---|---|
+| Phone 390×844@3, first load | 334 KB, 10 requests | 338 KB, 10 requests (only the gzipped HTML grew, 19 → 23 KB) |
+| Phone 360×780@3, first load | 334 KB | 338 KB |
+| Desktop 1440×900@2, first load | 561 KB, 19 requests (covers prefetched) | 426 KB, 11 requests (Writing now sits further down, so covers warm later; the 88 KB dinner art loads because it's within 700 px) |
+| First Writing hover → cover | 28 ms | 19 ms |
+
+Not in any first load: the featured cover (154 KB at 1000 w, 74 KB at 640 w) and, on phones, the dinner art (192 KB at 1200 w). They load as the reader scrolls toward them.
