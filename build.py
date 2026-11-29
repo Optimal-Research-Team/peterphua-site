@@ -29,8 +29,32 @@ def fmt(d):
     return dt.strftime("%b ") + str(dt.day) + dt.strftime(", %Y")
 
 
+REG = '<span class="reg {}" aria-hidden="true"><svg viewBox="0 0 22 22"><circle cx="11" cy="11" r="6"/><path d="M11 0v22M0 11h22"/></svg></span>'
+
+# Featured: the newest post as a large print (cover + title + subtitle). The 640px cover is the
+# fallback; a <slug>-1000.webp next to it, when present, serves retina desktops and phones.
+f = posts[0]
+fslug = f["substack"]
+fcover = f"assets/covers/{fslug}.webp"
+fsrcset = f"{fcover} 640w" + (f", assets/covers/{fslug}-1000.webp 1000w" if (DOCS / f"assets/covers/{fslug}-1000.webp").exists() else "")
+fsub = f'\n          <p class="feat-s">{html.escape(f["subtitle"])}</p>' if f["subtitle"] else ""
+featured = f'''      <article class="feat reveal" aria-labelledby="feat-t">
+        <div class="feat-art">
+          <div class="print" data-print>
+            <img data-src="{fcover}" data-srcset="{fsrcset}" sizes="(min-width: 1088px) 584px, (min-width: 900px) 56vw, calc(100vw - 46px)" width="1000" height="565" alt="" decoding="async">
+            <noscript><img src="{fcover}" width="640" height="362" alt="" loading="lazy"></noscript>
+          </div>
+          {"".join(REG.format(c) for c in ("tl", "tr", "bl", "br"))}
+        </div>
+        <div class="feat-tx">
+          <p class="feat-k">Latest {f["kind"].lower()} <time datetime="{f["date"]}">{fmt(f["date"])}</time></p>
+          <h3 class="feat-t" id="feat-t"><a href="{BLOG}/p/{fslug}">{html.escape(f["title"])}</a></h3>{fsub}
+          <span class="feat-go" aria-hidden="true">Read <span class="arr">↗</span></span>
+        </div>
+      </article>'''
+
 rows = []
-for i, p in enumerate(posts):
+for i, p in enumerate(posts[1:], 1):
     n = len(posts) - i
     sub = f"<small>{html.escape(p['subtitle'])}</small>" if p["subtitle"] else ""
     kind = '<span class="k">Interview</span>' if p["kind"] == "Interview" else ""
@@ -83,7 +107,7 @@ research_ld = json.dumps({"@context": "https://schema.org", "@graph": pld}, ensu
 FONTS_CSS = (ROOT / "src/fonts.css").read_text()  # self-hosted latin subsets in docs/assets/fonts
 
 page = (ROOT / "src/index.html").read_text()
-for k, v in {"{{FONTS_CSS}}": FONTS_CSS, "{{WRITING}}": "\n".join(rows), "{{XFEED}}": "\n".join(xrows), "{{X_HANDLE}}": xd["handle"],
+for k, v in {"{{FONTS_CSS}}": FONTS_CSS, "{{FEATURED}}": featured, "{{WRITING}}": "\n".join(rows), "{{XFEED}}": "\n".join(xrows), "{{X_HANDLE}}": xd["handle"],
              "{{RESEARCH}}": "\n".join(prows), "{{RESEARCH_LD}}": research_ld,
              "{{SCHOLAR}}": rd["scholar"], "{{ORCID}}": rd["orcid"],
              "{{BLOG_HOST}}": BLOG_HOST, "{{BLOG}}": BLOG,

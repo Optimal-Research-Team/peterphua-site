@@ -314,9 +314,18 @@ h1 .ch { display: inline-block; }
 .ticker i { display: inline-block; width: .26em; height: .26em; border-radius: 50%; background: var(--ember); }
 
 /* ---------- sections ---------- */
-.block { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 40px; padding: 60px 0 68px; border-top: 1px solid var(--line); }
+.block { display: grid; grid-template-columns: 200px minmax(0, 1fr); column-gap: 40px; padding: 60px 0 68px; border-top: 1px solid var(--line); }
 .ticker + .wrap .block:first-child { border-top: 0; }
-.label { position: relative; margin: 0; padding-top: 3px; font: 500 12px/1.4 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--ink); align-self: start; }
+.block > .label { grid-column: 1; grid-row: 1; }
+.block > .title { grid-column: 2; grid-row: 1; }
+.block > .body { grid-column: 2; min-width: 0; }
+.label { position: relative; margin: 0; padding-top: 15px; font: 500 12px/1.4 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--ink); align-self: start; }
+/* the big serif line beside each mono label; inks in once (ember plate, then ink into register) */
+.title { margin: 0 0 40px; font: 400 clamp(42px, 5.6vw, 68px)/1 var(--serif); letter-spacing: -.024em; color: var(--ink); font-feature-settings: "liga", "kern"; text-wrap: balance; }
+.title em { color: var(--ember); padding-right: .05em; }
+.title .w { display: inline-block; white-space: nowrap; }
+.title .ch { display: inline-block; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .label span { color: var(--ember-ink); margin-right: 10px; font-variant-numeric: tabular-nums; }
 .label::after { content: ""; display: block; width: 44px; height: 1.5px; margin-top: 14px; background: var(--ember); transform-origin: 0 50%; }
 .prose { max-width: 64ch; }
@@ -356,6 +365,88 @@ h1 .ch { display: inline-block; }
 .more { margin: 22px 0 0; font-size: 15px; }
 .pubs a { grid-template-columns: minmax(0, 1fr) auto 18px; }
 .pubs .t { font-size: 16px; }
+
+/* ---------- prints: images that start as a two-plate riso halftone and print into colour ----------
+   The plates are built by JS once the image has loaded: each is the image in grey, blurred, screened
+   with a rotated dot grid and thresholded by contrast() (dot size follows tone), then tinted with
+   lighten and laid down with multiply. The colour image prints in on top through a growing dot mask. */
+.print { position: relative; overflow: hidden; background: var(--paper); aspect-ratio: 16 / 9; }
+.print > img { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; object-fit: cover; object-position: var(--pos, 50% 50%); display: block; }
+html:not(.js) .print > img[data-src] { display: none; }
+.print.pending > img { opacity: 0; }
+.pl { position: absolute; inset: 0; isolation: isolate; mix-blend-mode: multiply; pointer-events: none; }
+.print.done .pl { display: none; }
+.pl .ht { position: absolute; inset: 0; overflow: hidden; background: #fff; filter: contrast(16); }
+.pl .ht::before { content: ""; position: absolute; inset: 0; background: var(--src) var(--pos, 50% 50%) / cover no-repeat; filter: grayscale(1) brightness(var(--b)) blur(1.4px) contrast(var(--c, 1)); }
+.pl .ht::after { content: ""; position: absolute; inset: -60%; background: radial-gradient(circle closest-side, #000, #fff) 0 0 / 5px 5px; transform: rotate(var(--a)); mix-blend-mode: screen; }
+.pl i { position: absolute; inset: 0; background: var(--col); mix-blend-mode: lighten; }
+.pl.e { --col: var(--ember); --a: 15deg; --b: var(--eb, .6); }
+.pl.k { --col: var(--ink); --a: 45deg; --b: var(--kb, 1); --c: 1.5; transform: translate(5px, -4px); }
+@property --r { syntax: '<length>'; inherits: false; initial-value: 0px; }
+.print.ready:not(.done) > img { --r: -1px;
+  -webkit-mask: radial-gradient(circle, #000 var(--r), transparent calc(var(--r) + .7px)) 0 0 / 5px 5px;
+  mask: radial-gradient(circle, #000 var(--r), transparent calc(var(--r) + .7px)) 0 0 / 5px 5px; }
+.print.go > img { animation: dots 1.3s cubic-bezier(.55, 0, .3, 1) .45s both; }
+.print.go .pl.k { animation: settle .7s var(--ease) both; }
+@keyframes dots { from { --r: -1px; } to { --r: 3.8px; } }
+@keyframes settle { to { transform: none; } }
+
+/* ---------- featured essay: the newest post as a print, the rest stay as rows ---------- */
+.feat { grid-column: 1 / -1; position: relative; display: grid; grid-template-columns: minmax(0, 1.42fr) minmax(0, 1fr); align-items: center; gap: 52px; margin: 2px 0 64px; }
+.feat-art { position: relative; }
+.feat .print { box-shadow: 8px 8px 0 var(--ember); transition: transform .5s var(--ease), box-shadow .5s var(--ease); }
+.feat .print > img { transition: scale .8s var(--ease); }
+.feat .reg { opacity: .3; }
+.feat .reg.tl { left: -22px; top: -22px; } .feat .reg.tr { right: -22px; top: -22px; } .feat .reg.bl { left: -22px; bottom: -22px; } .feat .reg.br { right: -22px; bottom: -22px; }
+.feat-k { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 0 0 18px; font: 500 11.5px/1.4 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--ember-ink); }
+.feat-k::before { content: ""; width: 8px; height: 8px; background: var(--ember); flex: none; }
+.feat-k time { color: var(--muted); font-variant-numeric: tabular-nums; }
+.feat-t { margin: 0; font: 400 clamp(30px, 3.1vw, 39px)/1.08 var(--serif); letter-spacing: -.012em; color: var(--ink); text-wrap: pretty; }
+.feat-t a { transition: color .15s var(--ease); }
+.feat-t a::after { content: ""; position: absolute; inset: -6px; z-index: 3; }
+.feat-s { margin: 14px 0 0; font: italic 400 22px/1.3 var(--serif); color: var(--body); }
+.feat-go { display: inline-flex; align-items: center; gap: 8px; margin-top: 26px; font-size: 15.5px; font-weight: 550; color: var(--ember-ink);
+  text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 5px; text-decoration-color: rgba(168, 50, 0, .35); transition: color .12s var(--ease), text-decoration-color .12s var(--ease); }
+.feat-go .arr { display: inline-block; transition: transform .2s var(--ease); }
+.feat:hover .feat-t a { color: var(--ember-ink); }
+.feat:hover .feat-go { color: var(--ember); text-decoration-color: var(--ember); }
+.feat:hover .feat-go .arr { transform: translate(3px, -3px); }
+@media (hover: hover) and (pointer: fine) {
+  .feat:hover .print { transform: translate(-3px, -3px); box-shadow: 11px 11px 0 var(--ember); }
+  .feat:hover .print > img { scale: 1.025; }
+}
+.feat:has(a:focus-visible) .print { outline: 2px solid var(--ember); outline-offset: 4px; }
+.feat-t a:focus-visible { outline: 0; }
+
+/* ---------- next dinner: a die-cut ticket (notches cut by a mask; the ember plate is a second masked layer).
+   Desktop puts the stub first so it alternates with the featured essay below; phones stack the art on top ---------- */
+.tk { --seam: 56%; --n: 11px; position: relative; margin: 44px 6px 0 0;
+  --tm: radial-gradient(circle var(--n) at var(--seam) 0, transparent calc(var(--n) - .5px), #000 var(--n)) top / 100% 51% no-repeat,
+        radial-gradient(circle var(--n) at var(--seam) 100%, transparent calc(var(--n) - .5px), #000 var(--n)) bottom / 100% 51% no-repeat; }
+.tk::before { content: ""; position: absolute; inset: 0; background: var(--ember); transform: translate(6px, 6px); transition: transform .5s var(--ease); }
+.tk::before, .tk-in { -webkit-mask: var(--tm); mask: var(--tm); }
+.tk-in { position: relative; display: grid; grid-template-columns: var(--seam) minmax(0, 1fr); background: #FFFCF8; border: 1.5px solid var(--ink); }
+.tk .print { aspect-ratio: auto; height: 100%; min-height: 320px; --pos: 60% 56%; --eb: .44; --kb: .92; }
+.tk-stub { position: relative; order: -1; display: flex; flex-direction: column; justify-content: center; padding: 32px 40px 30px 34px;
+  background: linear-gradient(var(--ink) 55%, transparent 0) 100% 0 / 1.5px 9px repeat-y; }
+.tk-k { margin: 0 0 16px; font: 500 11.5px/1.5 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--ember-ink); }
+.tk-k::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 10px; background: var(--ember); vertical-align: 1px; }
+.tk-k span { white-space: nowrap; }
+.tk-t { margin: 0; font: 400 clamp(34px, 3.4vw, 44px)/1 var(--serif); letter-spacing: -.02em; color: var(--ink); }
+.tk-q { margin: 12px 0 0; font: italic 400 21px/1.32 var(--serif); color: var(--body); text-wrap: pretty; }
+.tk-f { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; margin: 24px 0 0; border-block: 1px solid var(--line); }
+.tk-f div { padding: 10px 18px 11px 0; }
+.tk-f div + div { padding-left: 16px; border-left: 1px solid var(--line); }
+.tk-f dt { font: 500 10.5px/1.4 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.tk-f dd { margin: 3px 0 0; font-size: 15px; font-weight: 500; color: var(--ink); white-space: nowrap; }
+.tk-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; margin: 24px 0 0; }
+.tk-btn { display: inline-flex; align-items: center; gap: 10px; height: 46px; padding: 0 20px; background: var(--ink); color: var(--paper); font-size: 15px; font-weight: 550; letter-spacing: -.005em; transition: background-color .15s var(--ease); }
+.tk-btn .arr { display: inline-block; transition: transform .2s var(--ease); }
+.tk-btn:hover { background: var(--ember-ink); }
+.tk-btn:hover .arr { transform: translate(3px, -3px); }
+.tk-site { font: 400 12px/1.4 var(--mono); color: var(--ember-ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; text-decoration-color: rgba(168, 50, 0, .3); transition: color .12s var(--ease), text-decoration-color .12s var(--ease); }
+.tk-site:hover { color: var(--ember); text-decoration-color: var(--ember); }
+@media (hover: hover) and (pointer: fine) { .tk:hover::before { transform: translate(9px, 9px); } }
 
 /* On X: a mini feed in the same row language */
 .xfeed { max-width: 760px; }
@@ -484,6 +575,22 @@ h1 .ch { display: inline-block; }
   .js .rows li { opacity: 0; transform: translateY(10px); transition: opacity .6s var(--ease), transform .6s var(--ease); transition-delay: calc(var(--i, 0) * 55ms); }
   .js .rows.in li { opacity: 1; transform: none; }
 
+  /* section titles: the ember plate prints first, offset; then the ink lands on it and settles into register.
+     translate and text-shadow move in opposite directions, so the ember plate stays put while the ink slides over it */
+  .title.split .ch { animation: plate 1.15s var(--ease) both paused; animation-delay: calc(.12s + var(--c) * 30ms); }
+  .title.split em .ch { animation-name: plate-b; }
+  .title.split.in .ch { animation-play-state: running; }
+  @keyframes plate {
+    0% { color: rgba(20, 11, 7, 0); transform: translate(-.07em, .045em); text-shadow: .07em -.045em 0 rgba(255, 79, 0, 0); }
+    32% { color: rgba(20, 11, 7, 0); transform: translate(-.07em, .045em); text-shadow: .07em -.045em 0 rgba(255, 79, 0, .95); }
+    100% { color: rgba(20, 11, 7, 1); transform: none; text-shadow: 0 0 0 rgba(255, 79, 0, 0); }
+  }
+  @keyframes plate-b {
+    0% { color: rgba(255, 79, 0, 0); transform: translate(-.07em, .045em); text-shadow: .07em -.045em 0 rgba(20, 11, 7, 0); }
+    32% { color: rgba(255, 79, 0, 0); transform: translate(-.07em, .045em); text-shadow: .07em -.045em 0 rgba(20, 11, 7, .85); }
+    100% { color: rgba(255, 79, 0, 1); transform: none; text-shadow: 0 0 0 rgba(20, 11, 7, 0); }
+  }
+
   /* print sequence: marks draw, ember plate lands, ink plate rolls on, type prints */
   .js .reg { animation: reg-in 1s var(--ease) .05s both; }
   .js .reg circle, .js .reg path { stroke-dasharray: 80; stroke-dashoffset: 80; animation: draw 1s var(--ease) .1s forwards; }
@@ -525,8 +632,32 @@ h1 .ch { display: inline-block; }
 @media (max-width: 899px) {
   .hero { grid-template-columns: 1fr; gap: 34px; padding: 30px 0 84px; }
   .art { order: -1; justify-self: start; width: min(74vw, 330px); margin-left: 6px; }
-  .block { grid-template-columns: 1fr; gap: 22px; padding: 46px 0 52px; }
+  .block { grid-template-columns: 1fr; padding: 46px 0 52px; }
+  .block > .label, .block > .title { grid-row: auto; }
+  .block > .label { padding-top: 0; }
+  .block > .title, .block > .body { grid-column: 1; }
+  .title { margin: 22px 0 30px; }
+  .feat { grid-template-columns: 1fr; gap: 28px; margin: 0 0 46px; }
+  .feat .reg { display: none; }
   .peek { display: none; }
+}
+@media (max-width: 639px) {
+  .feat .print { margin-right: 6px; box-shadow: 6px 6px 0 var(--ember); }
+  .feat-t { font-size: 29px; line-height: 1.1; }
+  .feat-s { font-size: 20px; }
+  .feat-go { margin-top: 20px; }
+  .tk { --seamy: 212px; margin-top: 36px;
+    --tm: radial-gradient(circle var(--n) at 0 var(--seamy), transparent calc(var(--n) - .5px), #000 var(--n)) left / 51% 100% no-repeat,
+          radial-gradient(circle var(--n) at 100% var(--seamy), transparent calc(var(--n) - .5px), #000 var(--n)) right / 51% 100% no-repeat; }
+  .tk-in { grid-template-columns: 1fr; }
+  .tk .print { height: calc(var(--seamy) - 1.5px); min-height: 0; --pos: 70% 58%; }
+  .tk-stub { order: 0; padding: 26px 22px 24px; background: linear-gradient(to right, var(--ink) 55%, transparent 0) 0 0 / 9px 1.5px repeat-x; }
+  .tk-t { font-size: 36px; }
+  .tk-q { font-size: 20px; }
+  .tk-f { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .tk-f div { padding-right: 12px; }
+  .tk-f div + div { padding-left: 12px; }
+  .tk-f dd { white-space: normal; }
 }
 @media (max-width: 640px) {
   :root { --gutter: 20px; }
@@ -614,7 +745,8 @@ h1 .ch { display: inline-block; }
   <div class="wrap">
     <section class="block" id="about" aria-labelledby="about-h">
       <h2 class="label reveal" id="about-h"><span>01</span>About</h2>
-      <div>
+      <p class="title">Physician in <em>health tech</em></p>
+      <div class="body">
         <div class="prose reveal" style="--d:.08s">
           <p>I’m also currently the CMO at <a href="https://inferencehealth.com/">Inference Health</a>. I completed my MD at McMaster University and subsequently trained in family medicine and have worked on several healthcare AI projects, including Deep Diagnostics in the previous ~2016 deep learning era.</p>
           <p>I have a strong view that AI agents will substantially improve clinician efficiency and that there’s an enormous opportunity to essentially solve the healthcare crisis in Canada using multimodal LLM’s that augment clinical and administrative workflows.</p>
@@ -627,14 +759,48 @@ h1 .ch { display: inline-block; }
           <div><dt>Training</dt><dd>MD, McMaster University · Family medicine</dd></div>
           <div><dt>Earlier</dt><dd>Deep Diagnostics, healthcare AI (~2016)</dd></div>
         </dl>
+        <aside class="tk reveal" style="--d:.2s" aria-labelledby="dinner-t">
+          <div class="tk-in">
+            <div class="print" data-print>
+              <img data-src="assets/uncharted-rooftop-800.webp" data-srcset="assets/uncharted-rooftop-800.webp 800w, assets/uncharted-rooftop-1200.webp 1200w" sizes="(min-width: 1088px) 352px, (min-width: 640px) 40vw, calc(100vw - 46px)" width="1200" height="797" alt="Pen-and-ink illustration of guests leaning in over a long candlelit table on a Toronto rooftop at dusk, the CN Tower behind them" decoding="async">
+              <noscript><img src="assets/uncharted-rooftop-800.webp" width="1200" height="797" alt="Pen-and-ink illustration of guests leaning in over a long candlelit table on a Toronto rooftop at dusk, the CN Tower behind them" loading="lazy"></noscript>
+            </div>
+            <div class="tk-stub">
+              <p class="tk-k"><span>Next dinner</span> · <span>Uncharted No. 01</span></p>
+              <h3 class="tk-t" id="dinner-t">Fixing the referral</h3>
+              <p class="tk-q">What does a 10x better system for referral management look like?</p>
+              <dl class="tk-f">
+                <div><dt>City</dt><dd>Toronto</dd></div>
+                <div><dt>Date</dt><dd>To be announced</dd></div>
+                <div><dt>Seats</dt><dd>16</dd></div>
+              </dl>
+              <p class="tk-cta"><a class="tk-btn" href="https://luma.com/sutoglpm">Request a seat <span class="arr" aria-hidden="true">↗</span></a><a class="tk-site" href="https://uncharteddinners.ca/">uncharteddinners.ca ↗</a></p>
+            </div>
+          </div>
+        </aside>
       </div>
     </section>
 
     <section class="block" id="writing" aria-labelledby="writing-h">
       <h2 class="label reveal" id="writing-h"><span>02</span>Writing</h2>
-      <div>
+      <p class="title">Agentic <em>Healthcare</em></p>
+      <article class="feat reveal" aria-labelledby="feat-t">
+        <div class="feat-art">
+          <div class="print" data-print>
+            <img data-src="assets/covers/ai-agents-for-increasing-physician.webp" data-srcset="assets/covers/ai-agents-for-increasing-physician.webp 640w, assets/covers/ai-agents-for-increasing-physician-1000.webp 1000w" sizes="(min-width: 1088px) 584px, (min-width: 900px) 56vw, calc(100vw - 46px)" width="1000" height="565" alt="" decoding="async">
+            <noscript><img src="assets/covers/ai-agents-for-increasing-physician.webp" width="640" height="362" alt="" loading="lazy"></noscript>
+          </div>
+          <span class="reg tl" aria-hidden="true"><svg viewBox="0 0 22 22"><circle cx="11" cy="11" r="6"/><path d="M11 0v22M0 11h22"/></svg></span><span class="reg tr" aria-hidden="true"><svg viewBox="0 0 22 22"><circle cx="11" cy="11" r="6"/><path d="M11 0v22M0 11h22"/></svg></span><span class="reg bl" aria-hidden="true"><svg viewBox="0 0 22 22"><circle cx="11" cy="11" r="6"/><path d="M11 0v22M0 11h22"/></svg></span><span class="reg br" aria-hidden="true"><svg viewBox="0 0 22 22"><circle cx="11" cy="11" r="6"/><path d="M11 0v22M0 11h22"/></svg></span>
+        </div>
+        <div class="feat-tx">
+          <p class="feat-k">Latest essay <time datetime="2026-11-27">Nov 27, 2026</time></p>
+          <h3 class="feat-t" id="feat-t"><a href="https://www.agentic-healthcare.ca/p/ai-agents-for-increasing-physician">AI agents for increasing physician efficiency: the solution to Canada’s (outpatient) healthcare crisis?</a></h3>
+          <p class="feat-s">Reasoning from first principles</p>
+          <span class="feat-go" aria-hidden="true">Read <span class="arr">↗</span></span>
+        </div>
+      </article>
+      <div class="body">
         <ol class="rows posts" reversed>
-          <li style="--i:0"><a href="https://www.agentic-healthcare.ca/p/ai-agents-for-increasing-physician" data-cover="assets/covers/ai-agents-for-increasing-physician.webp"><span class="n">09</span><span class="t">AI agents for increasing physician efficiency: the solution to Canada’s (outpatient) healthcare crisis?<small>Reasoning from first principles</small></span><span class="m"><time datetime="2026-11-27">Nov 27, 2026</time></span><span class="arr" aria-hidden="true">→</span></a></li>
           <li style="--i:1"><a href="https://www.agentic-healthcare.ca/p/the-front-desk-dr-kyle-fortinsky" data-cover="assets/covers/the-front-desk-dr-kyle-fortinsky.webp"><span class="n">08</span><span class="t">The Front Desk: Dr. Kyle Fortinsky, CleverConsult</span><span class="m"><span class="k">Interview</span><time datetime="2026-11-18">Nov 18, 2026</time></span><span class="arr" aria-hidden="true">→</span></a></li>
           <li style="--i:2"><a href="https://www.agentic-healthcare.ca/p/ai-agents-will-solve-the-problem" data-cover="assets/covers/ai-agents-will-solve-the-problem.webp"><span class="n">07</span><span class="t">AI agents will solve the problem of healthcare bureaucracy<small>Kafka didn’t anticipate tireless, intelligent, helpful automatons!</small></span><span class="m"><time datetime="2026-11-13">Nov 13, 2026</time></span><span class="arr" aria-hidden="true">→</span></a></li>
           <li style="--i:3"><a href="https://www.agentic-healthcare.ca/p/canada-needs-a-national-healthcare" data-cover="assets/covers/canada-needs-a-national-healthcare.webp"><span class="n">06</span><span class="t">Canada needs a national healthcare AI diffusion strategy</span><span class="m"><time datetime="2026-09-26">Sep 26, 2026</time></span><span class="arr" aria-hidden="true">→</span></a></li>
@@ -648,33 +814,10 @@ h1 .ch { display: inline-block; }
       </div>
     </section>
 
-    <section class="block" id="on-x" aria-labelledby="on-x-h">
-      <h2 class="label reveal" id="on-x-h"><span>03</span>On X</h2>
-      <div>
-        <ul class="rows xfeed">
-          <li style="--i:0"><a href="https://x.com/PeterPhuaAI/status/2126780031611343078"><span class="av" aria-hidden="true"></span><span class="bd"><span class="who"><b>Peter Phua</b><span>@PeterPhuaAI</span><time datetime="2026-11-28">Nov 28, 2026</time><span class="pin">Pinned</span></span><span class="tx"><span>Canada&#x27;s outpatient crisis is a capacity equation: clinicians × hours × patients per hour.</span><span>We can&#x27;t train family doctors fast enough, and clinicians are already burning out. That leaves one lever that can move this year: patients per hour.</span></span><span class="ln">agentic-healthcare.ca/p/ai-agents-for-increasing-physician</span></span><span class="arr" aria-hidden="true">↗</span></a></li>
-          <li style="--i:1"><a href="https://x.com/PeterPhuaAI/status/2126779939940626564"><span class="av" aria-hidden="true"></span><span class="bd"><span class="who"><b>Peter Phua</b><span>@PeterPhuaAI</span><time datetime="2026-11-28">Nov 28, 2026</time></span><span class="tx"><span>A GI referral can be 400 pages. Or it can be one word: “Dysphagia.”</span><span>Dr. Kyle Fortinsky built CleverConsult so about 80% of his consult note is done before he walks into the room. He’s the first guest on The Front Desk:</span></span><span class="ln">agentic-healthcare.ca/p/the-front-desk-dr-kyle-fortinsky</span></span><span class="arr" aria-hidden="true">↗</span></a></li>
-          <li style="--i:2"><a href="https://x.com/PeterPhuaAI/status/2126779828837753168"><span class="av" aria-hidden="true"></span><span class="bd"><span class="who"><b>Peter Phua</b><span>@PeterPhuaAI</span><time datetime="2026-11-28">Nov 28, 2026</time></span><span class="tx"><span>Almost everyone in Canada has had a frustrating experience with healthcare bureaucracies.</span><span>AI agents are how we finally cut the delays, dropped referrals and burnout.</span><span>New essay:</span></span><span class="ln">agentic-healthcare.ca/p/ai-agents-will-solve-the-problem</span></span><span class="arr" aria-hidden="true">↗</span></a></li>
-        </ul>
-        <p class="more reveal">Follow <a href="https://x.com/PeterPhuaAI">@PeterPhuaAI</a> on X</p>
-      </div>
-    </section>
-
-    <section class="block" id="research" aria-labelledby="research-h">
-      <h2 class="label reveal" id="research-h"><span>04</span>Research</h2>
-      <div>
-        <ul class="rows posts pubs">
-          <li style="--i:0"><a href="https://doi.org/10.1111/jns5.12035"><span class="t">Functional recovery following peripheral nerve injury in the transgenic Thy1-GFP rat<small>Journal of the Peripheral Nervous System</small></span><span class="m"><time datetime="2013">2013</time></span><span class="arr" aria-hidden="true">↗</span></a></li>
-          <li style="--i:1"><a href="https://doi.org/10.2217/rme.12.105"><span class="t">Fibrin gels containing GDNF microspheres increase axonal regeneration after delayed peripheral nerve repair<small>Regenerative Medicine</small></span><span class="m"><time datetime="2013">2013</time></span><span class="arr" aria-hidden="true">↗</span></a></li>
-          <li style="--i:2"><a href="https://doi.org/10.1016/j.bjps.2012.03.037"><span class="t">Is the term “obstetrical brachial plexus palsy” obsolete? An international survey to assess consensus among peripheral nerve surgeons<small>Journal of Plastic, Reconstructive &amp; Aesthetic Surgery</small></span><span class="m"><span class="k">First author</span><time datetime="2012">2012</time></span><span class="arr" aria-hidden="true">↗</span></a></li>
-        </ul>
-        <p class="more reveal">Peer-reviewed work on peripheral nerve injury and regeneration. Full list on <a href="https://scholar.google.com/citations?user=hURk-1UAAAAJ">Google Scholar</a> and <a href="https://orcid.org/0009-0006-2986-1404">ORCID</a>.</p>
-      </div>
-    </section>
-
     <section class="block" id="figures" aria-labelledby="figures-h">
-      <h2 class="label reveal" id="figures-h"><span>05</span>Figures</h2>
-      <div>
+      <h2 class="label reveal" id="figures-h"><span>03</span>Figures</h2>
+      <p class="title">The essays, <em>in motion</em></p>
+      <div class="body">
         <p class="figs-intro reveal">Working models of the ideas in the essays. Most of them move when you touch them.</p>
         <div class="figs">
           <figure class="fig wide reveal">
@@ -697,8 +840,36 @@ h1 .ch { display: inline-block; }
       </div>
     </section>
 
+    <section class="block" id="on-x" aria-labelledby="on-x-h">
+      <h2 class="label reveal" id="on-x-h"><span>04</span>On X</h2>
+      <p class="title">In <em>brief</em></p>
+      <div class="body">
+        <ul class="rows xfeed">
+          <li style="--i:0"><a href="https://x.com/PeterPhuaAI/status/2126780031611343078"><span class="av" aria-hidden="true"></span><span class="bd"><span class="who"><b>Peter Phua</b><span>@PeterPhuaAI</span><time datetime="2026-11-28">Nov 28, 2026</time><span class="pin">Pinned</span></span><span class="tx"><span>Canada&#x27;s outpatient crisis is a capacity equation: clinicians × hours × patients per hour.</span><span>We can&#x27;t train family doctors fast enough, and clinicians are already burning out. That leaves one lever that can move this year: patients per hour.</span></span><span class="ln">agentic-healthcare.ca/p/ai-agents-for-increasing-physician</span></span><span class="arr" aria-hidden="true">↗</span></a></li>
+          <li style="--i:1"><a href="https://x.com/PeterPhuaAI/status/2126779939940626564"><span class="av" aria-hidden="true"></span><span class="bd"><span class="who"><b>Peter Phua</b><span>@PeterPhuaAI</span><time datetime="2026-11-28">Nov 28, 2026</time></span><span class="tx"><span>A GI referral can be 400 pages. Or it can be one word: “Dysphagia.”</span><span>Dr. Kyle Fortinsky built CleverConsult so about 80% of his consult note is done before he walks into the room. He’s the first guest on The Front Desk:</span></span><span class="ln">agentic-healthcare.ca/p/the-front-desk-dr-kyle-fortinsky</span></span><span class="arr" aria-hidden="true">↗</span></a></li>
+          <li style="--i:2"><a href="https://x.com/PeterPhuaAI/status/2126779828837753168"><span class="av" aria-hidden="true"></span><span class="bd"><span class="who"><b>Peter Phua</b><span>@PeterPhuaAI</span><time datetime="2026-11-28">Nov 28, 2026</time></span><span class="tx"><span>Almost everyone in Canada has had a frustrating experience with healthcare bureaucracies.</span><span>AI agents are how we finally cut the delays, dropped referrals and burnout.</span><span>New essay:</span></span><span class="ln">agentic-healthcare.ca/p/ai-agents-will-solve-the-problem</span></span><span class="arr" aria-hidden="true">↗</span></a></li>
+        </ul>
+        <p class="more reveal">Follow <a href="https://x.com/PeterPhuaAI">@PeterPhuaAI</a> on X</p>
+      </div>
+    </section>
+
+    <section class="block" id="research" aria-labelledby="research-h">
+      <h2 class="label reveal" id="research-h"><span>05</span>Research</h2>
+      <p class="title">Peripheral <em>nerves</em></p>
+      <div class="body">
+        <ul class="rows posts pubs">
+          <li style="--i:0"><a href="https://doi.org/10.1111/jns5.12035"><span class="t">Functional recovery following peripheral nerve injury in the transgenic Thy1-GFP rat<small>Journal of the Peripheral Nervous System</small></span><span class="m"><time datetime="2013">2013</time></span><span class="arr" aria-hidden="true">↗</span></a></li>
+          <li style="--i:1"><a href="https://doi.org/10.2217/rme.12.105"><span class="t">Fibrin gels containing GDNF microspheres increase axonal regeneration after delayed peripheral nerve repair<small>Regenerative Medicine</small></span><span class="m"><time datetime="2013">2013</time></span><span class="arr" aria-hidden="true">↗</span></a></li>
+          <li style="--i:2"><a href="https://doi.org/10.1016/j.bjps.2012.03.037"><span class="t">Is the term “obstetrical brachial plexus palsy” obsolete? An international survey to assess consensus among peripheral nerve surgeons<small>Journal of Plastic, Reconstructive &amp; Aesthetic Surgery</small></span><span class="m"><span class="k">First author</span><time datetime="2012">2012</time></span><span class="arr" aria-hidden="true">↗</span></a></li>
+        </ul>
+        <p class="more reveal">Peer-reviewed work on peripheral nerve injury and regeneration. Full list on <a href="https://scholar.google.com/citations?user=hURk-1UAAAAJ">Google Scholar</a> and <a href="https://orcid.org/0009-0006-2986-1404">ORCID</a>.</p>
+      </div>
+    </section>
+
     <section class="block" id="elsewhere" aria-labelledby="elsewhere-h">
       <h2 class="label reveal" id="elsewhere-h"><span>06</span>Elsewhere</h2>
+      <p class="title">Find me <em>online</em></p>
+      <div class="body">
       <ul class="rows links">
         <li style="--i:0"><a href="https://www.agentic-healthcare.ca/"><span class="s">Agentic Healthcare</span><span class="h">agentic-healthcare.ca</span><span class="arr" aria-hidden="true">↗</span></a></li>
         <li style="--i:1"><a href="https://uncharteddinners.ca/"><span class="s">Uncharted dinners</span><span class="h">uncharteddinners.ca</span><span class="arr" aria-hidden="true">↗</span></a></li>
@@ -709,6 +880,7 @@ h1 .ch { display: inline-block; }
         <li style="--i:6"><a href="https://orcid.org/0009-0006-2986-1404"><span class="s">ORCID</span><span class="h">0009-0006-2986-1404</span><span class="arr" aria-hidden="true">↗</span></a></li>
         <li style="--i:7"><a href="https://inferencehealth.com/"><span class="s">Inference Health</span><span class="h">inferencehealth.com</span><span class="arr" aria-hidden="true">↗</span></a></li>
       </ul>
+      </div>
     </section>
   </div>
 </main>
@@ -780,6 +952,56 @@ h1 .ch { display: inline-block; }
     if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
   }), { rootMargin: '0px 0px -10% 0px' }) : null;
   document.querySelectorAll('.reveal, .rows, .sign').forEach(el => io ? io.observe(el) : el.classList.add('in'));
+
+  /* section titles: split into letters (grouped by word so lines still wrap between words) for the
+     ember-then-ink print; readers get the plain text from a visually hidden copy */
+  if (!still) document.querySelectorAll('.title').forEach(t => {
+    let c = 0;
+    const art = document.createElement('span'); art.setAttribute('aria-hidden', 'true');
+    const walk = (from, into) => from.childNodes.forEach(n => {
+      if (n.nodeType === 1) { const k = n.cloneNode(false); walk(n, k); into.appendChild(k); return; }
+      n.textContent.split(/(\s+)/).forEach(part => {
+        if (!part) return;
+        if (/^\s+$/.test(part)) { into.appendChild(document.createTextNode(' ')); return; }
+        const w = document.createElement('span'); w.className = 'w';
+        for (const ch of part) { const s = document.createElement('span'); s.className = 'ch'; s.style.setProperty('--c', c++); s.textContent = ch; w.appendChild(s); }
+        into.appendChild(w);
+      });
+    });
+    walk(t, art);
+    const sr = document.createElement('span'); sr.className = 'vh'; sr.textContent = t.textContent;
+    t.textContent = ''; t.append(sr, art); t.classList.add('split');
+    io ? io.observe(t) : t.classList.add('in');
+  });
+
+  /* prints: lazy-load each image ~700px ahead; once loaded, lay down the halftone plates, and when
+     the print is ~45% on screen, print the colour in once. Reduced motion just shows the colour. */
+  const prints = document.querySelectorAll('[data-print]');
+  const PLATES = '<span class="pl e" aria-hidden="true"><span class="ht"></span><i></i></span><span class="pl k" aria-hidden="true"><span class="ht"></span><i></i></span>';
+  const fill = img => { if (img.dataset.srcset) img.srcset = img.dataset.srcset; img.src = img.dataset.src; delete img.dataset.src; };
+  if ('IntersectionObserver' in window) {
+    const goIO = new IntersectionObserver(es => es.forEach(en => {
+      if (!en.isIntersecting) return;
+      const p = en.target; goIO.unobserve(p);
+      p.classList.add('go');
+      p.querySelector(':scope > img').addEventListener('animationend', () => p.classList.add('done'), { once: true });
+    }), { threshold: .45 });
+    const lio = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { lio.unobserve(en.target); fill(en.target.querySelector(':scope > img')); } }), { rootMargin: '700px 0px' });
+    prints.forEach(p => {
+      const img = p.querySelector(':scope > img');
+      if (!still) {
+        p.classList.add('pending');
+        img.addEventListener('load', () => {
+          p.style.setProperty('--src', `url("${img.currentSrc || img.src}")`);
+          p.insertAdjacentHTML('afterbegin', PLATES);
+          p.classList.replace('pending', 'ready');
+          requestAnimationFrame(() => goIO.observe(p));
+        }, { once: true });
+        img.addEventListener('error', () => p.classList.remove('pending'), { once: true });
+      }
+      lio.observe(p);
+    });
+  } else prints.forEach(p => fill(p.querySelector(':scope > img')));
 
   /* magnetic primary link */
   const mag = document.querySelector('.cta .primary');
