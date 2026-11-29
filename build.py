@@ -80,8 +80,10 @@ for i, p in enumerate(sorted(rd["papers"], key=lambda p: -p["year"])):
     })
 research_ld = json.dumps({"@context": "https://schema.org", "@graph": pld}, ensure_ascii=False, indent=1)
 
+FONTS_CSS = (ROOT / "src/fonts.css").read_text()  # self-hosted latin subsets in docs/assets/fonts
+
 page = (ROOT / "src/index.html").read_text()
-for k, v in {"{{WRITING}}": "\n".join(rows), "{{XFEED}}": "\n".join(xrows), "{{X_HANDLE}}": xd["handle"],
+for k, v in {"{{FONTS_CSS}}": FONTS_CSS, "{{WRITING}}": "\n".join(rows), "{{XFEED}}": "\n".join(xrows), "{{X_HANDLE}}": xd["handle"],
              "{{RESEARCH}}": "\n".join(prows), "{{RESEARCH_LD}}": research_ld,
              "{{SCHOLAR}}": rd["scholar"], "{{ORCID}}": rd["orcid"],
              "{{BLOG_HOST}}": BLOG_HOST, "{{BLOG}}": BLOG,
@@ -114,7 +116,7 @@ for path, (url, title) in forwards.items():
     (d / "index.html").write_text(FORWARD.format(title=html.escape(title), url=html.escape(url),
                                                  js=json.dumps(url), label=html.escape(url.split("://", 1)[1])))
 
-(DOCS / "404.html").write_text((ROOT / "src/404.html").read_text().replace("{{BLOG}}", BLOG).replace("{{SITE}}", SITE))
+(DOCS / "404.html").write_text((ROOT / "src/404.html").read_text().replace("{{FONTS_CSS}}", FONTS_CSS).replace("{{BLOG}}", BLOG).replace("{{SITE}}", SITE))
 (DOCS / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n")
 today = datetime.date.today().isoformat()
 (DOCS / "sitemap.xml").write_text(

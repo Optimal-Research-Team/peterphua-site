@@ -19,7 +19,8 @@ Personal site of Dr. Peter Phua: one page about Peter, plus forwarding pages for
 | `data/posts.json` | Posts: Ghost slug → Substack slug, title, subtitle, date, kind |
 | `build.py` | Writes everything into `docs/` (homepage, forwarding pages, 404, sitemap, robots, CNAME) |
 | `docs/` | The published site (GitHub Pages: branch `main`, folder `/docs`) |
-| `docs/assets/cut-*.webp` | The portrait as a die-cut riso sticker: paper die-cut + Ember ink + Char ink layers (`cut-*.webp`), stacked with `mix-blend-mode: multiply` |
+| `docs/assets/cut-*-{640,920}.webp` | The portrait as a die-cut riso sticker: paper die-cut + Ember ink + Char ink layers, stacked with `mix-blend-mode: multiply`. Each layer is one flat colour whose information is all in alpha, so they're encoded with lossy alpha (`alpha_quality` 35, paper 70) at 640/920 px: ~110 KB for a phone, ~210 KB for a retina desktop |
+| `docs/assets/fonts/` | Self-hosted latin subsets of Instrument Serif, Inter and JetBrains Mono (OFL). `src/fonts.css` is inlined into both pages at build; the hero fonts are preloaded |
 | `docs/assets/covers/` | Post covers for the hover preview |
 
 ## Build
@@ -52,3 +53,11 @@ Section 03 shows the pinned post plus the newest posts from [@PeterPhuaAI](https
 ## Research
 
 Section 04 lists peer-reviewed papers from `data/research.json` (DOI, title, journal, year, authors), each linking to its DOI, plus links to Google Scholar and ORCID. The build also emits a `ScholarlyArticle` JSON-LD graph whose author points at the site's `#person`, and the Person's `sameAs` includes both profiles. To add a paper, append it to `data/research.json` and rebuild.
+
+## Performance notes
+
+- No third-party requests on load: fonts are self-hosted and inlined as `@font-face`, images are same-origin WebP.
+- Writing-row hover covers are 640 px WebP (7–72 KB) and are decoded in idle time once Writing is within ~900 px of the viewport, so hovers show instantly.
+- The pointer misregistration writes `--mx/--my` on `#art` and `#sign` only, eases in a rAF loop that stops when settled, and skips elements that are off screen. The peek card's loop also stops when settled.
+- Infinite CSS loops (glow drift, ticker) pause when their section is off screen (`.idle`).
+- The sticker's drop-shadow sits on the static paper layer, so moving layers never re-run the filter.

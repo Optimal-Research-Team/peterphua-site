@@ -25,11 +25,17 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:opsz,wght@14..32,400..600&family=JetBrains+Mono:wght@400;500&display=swap">
-<link rel="preload" as="image" href="assets/cut-ink-720.webp" imagesrcset="assets/cut-ink-720.webp 720w, assets/cut-ink.webp 1100w" imagesizes="(min-width: 900px) 460px, 74vw" type="image/webp">
-<link rel="preload" as="image" href="assets/cut-ember-720.webp" imagesrcset="assets/cut-ember-720.webp 720w, assets/cut-ember.webp 1100w" imagesizes="(min-width: 900px) 460px, 74vw" type="image/webp">
+<link rel="preload" as="font" type="font/woff2" href="/assets/fonts/instrument-serif-normal-latin.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="/assets/fonts/instrument-serif-italic-latin.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter-normal-latin.woff2" crossorigin>
+<link rel="preload" as="image" href="assets/cut-ink-640.webp" imagesrcset="assets/cut-ink-640.webp 640w, assets/cut-ink-920.webp 920w" imagesizes="(min-width: 900px) 460px, 74vw" type="image/webp" fetchpriority="high">
+<link rel="preload" as="image" href="assets/cut-ember-640.webp" imagesrcset="assets/cut-ember-640.webp 640w, assets/cut-ember-920.webp 920w" imagesizes="(min-width: 900px) 460px, 74vw" type="image/webp">
+<style>
+@font-face{font-family:'Instrument Serif';font-style:normal;font-weight:400;font-display:swap;src:url(/assets/fonts/instrument-serif-normal-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Instrument Serif';font-style:italic;font-weight:400;font-display:swap;src:url(/assets/fonts/instrument-serif-italic-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Inter';font-style:normal;font-weight:400 600;font-display:swap;src:url(/assets/fonts/inter-normal-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:400 500;font-display:swap;src:url(/assets/fonts/jetbrains-mono-normal-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+</style>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -43,7 +49,7 @@
     "honorificPrefix": "Dr.",
     "honorificSuffix": "MD",
     "url": "https://www.peterphua.ca/",
-    "image": "https://www.peterphua.ca/assets/peter-phua-1440.jpg",
+    "image": "https://www.peterphua.ca/assets/peter-phua-1200.jpg",
     "description": "Physician working in Canadian health tech with an interest in applying AI systems to healthcare workflows.",
     "jobTitle": "CMO",
     "worksFor": { "@type": "Organization", "name": "Inference Health", "url": "https://inferencehealth.com/" },
@@ -283,12 +289,17 @@ h1 .ch { display: inline-block; }
 .glow .g1 { width: 70%; height: 70%; left: 18%; top: 4%; background: radial-gradient(closest-side, rgba(255, 150, 96, .55), rgba(255, 150, 96, 0)); }
 .glow .g2 { width: 52%; height: 52%; left: 46%; top: 36%; background: radial-gradient(closest-side, rgba(255, 79, 0, .26), rgba(255, 79, 0, 0)); }
 .glow .g3 { width: 56%; height: 56%; left: 6%; top: 38%; background: radial-gradient(closest-side, rgba(255, 214, 178, .85), rgba(255, 214, 178, 0)); }
+/* perf: the shadow sits on the static paper layer (rasterised once), not on the moving group;
+   the pointer vars live on #art / #sign only, so a frame restyles two elements, not the page */
 .sticker { position: absolute; inset: 0; z-index: 1;
-  filter: drop-shadow(0 24px 30px rgba(120, 40, 0, .14)) drop-shadow(0 2px 3px rgba(20, 11, 7, .10));
   -webkit-mask-image: linear-gradient(to bottom, #000 84%, transparent 100%); mask-image: linear-gradient(to bottom, #000 84%, transparent 100%);
   transform: translate(calc(var(--mx) * -7px), calc(var(--my) * -5px)); }
 .sticker img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; user-select: none; -webkit-user-drag: none; }
+.sticker .pa { filter: drop-shadow(0 24px 30px rgba(120, 40, 0, .14)) drop-shadow(0 2px 3px rgba(20, 11, 7, .10)); }
 .sticker .em, .sticker .ik { mix-blend-mode: multiply; }
+@media (hover: hover) and (pointer: fine) { .sticker, .sticker .em, .sticker .ik { will-change: transform; } }
+/* infinite loops idle when their section is off screen */
+.idle .glow i, .idle.ticker .track { animation-play-state: paused !important; }
 .sticker .em { transform: translate(calc(var(--mx) * 3px), calc(var(--my) * 2px)); }
 .sticker .ik { transform: translate(calc(var(--mx) * -2px), calc(var(--my) * -1.5px)); }
 .reg { position: absolute; width: 20px; height: 20px; z-index: 3; color: var(--ink); opacity: .3; pointer-events: none; }
@@ -501,9 +512,9 @@ h1 .ch { display: inline-block; }
       <figure class="art" id="art">
         <div class="glow" aria-hidden="true"><i class="g1"></i><i class="g2"></i><i class="g3"></i></div>
         <div class="sticker">
-          <img class="pa" src="assets/cut-paper-720.webp" srcset="assets/cut-paper-720.webp 720w, assets/cut-paper.webp 1100w" sizes="(min-width: 900px) 460px, 74vw" width="1100" height="1100" alt="" decoding="async">
-          <img class="em" src="assets/cut-ember-720.webp" srcset="assets/cut-ember-720.webp 720w, assets/cut-ember.webp 1100w" sizes="(min-width: 900px) 460px, 74vw" width="1100" height="1100" alt="" fetchpriority="high" decoding="async">
-          <img class="ik" src="assets/cut-ink-720.webp" srcset="assets/cut-ink-720.webp 720w, assets/cut-ink.webp 1100w" sizes="(min-width: 900px) 460px, 74vw" width="1100" height="1100" alt="Illustrated portrait of Dr. Peter Phua" fetchpriority="high" decoding="async">
+          <img class="pa" src="assets/cut-paper-640.webp" srcset="assets/cut-paper-640.webp 640w, assets/cut-paper-920.webp 920w" sizes="(min-width: 900px) 460px, 74vw" width="920" height="920" alt="" decoding="async">
+          <img class="em" src="assets/cut-ember-640.webp" srcset="assets/cut-ember-640.webp 640w, assets/cut-ember-920.webp 920w" sizes="(min-width: 900px) 460px, 74vw" width="920" height="920" alt="" decoding="async">
+          <img class="ik" src="assets/cut-ink-640.webp" srcset="assets/cut-ink-640.webp 640w, assets/cut-ink-920.webp 920w" sizes="(min-width: 900px) 460px, 74vw" width="920" height="920" alt="Illustrated portrait of Dr. Peter Phua" fetchpriority="high" decoding="async">
         </div>
         <span class="reg tl" aria-hidden="true"><svg viewBox="0 0 22 22"><circle cx="11" cy="11" r="6"/><path d="M11 0v22M0 11h22"/></svg></span>
         <span class="reg tr" aria-hidden="true"><svg viewBox="0 0 22 22"><circle cx="11" cy="11" r="6"/><path d="M11 0v22M0 11h22"/></svg></span>
@@ -614,7 +625,6 @@ h1 .ch { display: inline-block; }
 (() => {
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
-  const root = document.documentElement;
 
   /* split the name into letters for the print-in (text stays in the DOM for readers and search) */
   const h1 = document.getElementById('name');
@@ -634,12 +644,29 @@ h1 .ch { display: inline-block; }
   };
   addEventListener('scroll', onScroll, { passive: true }); onScroll();
 
-  /* pointer drives the live misregistration */
-  let tmx = 0, tmy = 0, mx = 0, my = 0, px = -1e4, py = -1e4;
+  /* on-screen tracking: pause infinite CSS loops and skip pointer work for things out of view */
+  const seen = new Set();
+  const vio = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(en => {
+    en.target.classList.toggle('idle', !en.isIntersecting);
+    en.isIntersecting ? seen.add(en.target) : seen.delete(en.target);
+  })) : null;
+  const art = document.getElementById('art'), sign = document.getElementById('sign'), ticker = document.querySelector('.ticker');
+  [art, sign, ticker].forEach(el => el && (vio ? vio.observe(el) : seen.add(el)));
+
+  /* pointer drives the live misregistration: eased, runs only while the pointer is settling,
+     and writes the vars on the two elements that use them (not :root, which restyles the page) */
   if (fine && !still) {
-    addEventListener('pointermove', e => { tmx = e.clientX / innerWidth * 2 - 1; tmy = e.clientY / innerHeight * 2 - 1; px = e.clientX; py = e.clientY; }, { passive: true });
-    const ease = () => { mx += (tmx - mx) * .08; my += (tmy - my) * .08; root.style.setProperty('--mx', mx.toFixed(3)); root.style.setProperty('--my', my.toFixed(3)); requestAnimationFrame(ease); };
-    requestAnimationFrame(ease);
+    let tmx = 0, tmy = 0, mx = 0, my = 0, raf = 0;
+    const tick = () => {
+      mx += (tmx - mx) * .08; my += (tmy - my) * .08;
+      const sx = mx.toFixed(3), sy = my.toFixed(3);
+      for (const el of [art, sign]) if (el && seen.has(el)) { el.style.setProperty('--mx', sx); el.style.setProperty('--my', sy); }
+      raf = Math.abs(tmx - mx) + Math.abs(tmy - my) > .002 ? requestAnimationFrame(tick) : 0;
+    };
+    addEventListener('pointermove', e => {
+      tmx = e.clientX / innerWidth * 2 - 1; tmy = e.clientY / innerHeight * 2 - 1;
+      if (!raf) raf = requestAnimationFrame(tick);
+    }, { passive: true });
   }
 
   /* reveals */
@@ -659,25 +686,39 @@ h1 .ch { display: inline-block; }
   /* cover peek over Writing */
   const peek = document.getElementById('peek'), card = peek.querySelector('.card'), list = document.querySelector('.posts');
   if (fine && !still && list) {
-    const imgs = {};
-    let on = false, x = 0, y = 0, tx = 0, ty = 0, vx = 0, cur = null;
-    list.querySelectorAll('a[data-cover]').forEach(a => {
-      const src = a.dataset.cover;
-      a.addEventListener('pointerenter', () => {
-        if (!imgs[src]) { const im = new Image(); im.src = src; im.alt = ''; im.decoding = 'async'; card.appendChild(im); imgs[src] = im; }
-        if (cur && cur !== imgs[src]) cur.classList.remove('show');
-        cur = imgs[src]; requestAnimationFrame(() => cur.classList.add('show'));
-        if (!on) { x = tx; y = ty; } on = true; peek.classList.add('on');
-      });
-    });
-    list.addEventListener('pointerleave', () => { on = false; peek.classList.remove('on'); });
-    list.addEventListener('pointermove', e => { const w = peek.offsetWidth, h = peek.offsetHeight; tx = e.clientX + 32 + w > innerWidth - 12 ? e.clientX - w - 32 : e.clientX + 32; ty = Math.max(76, e.clientY - h - 26); });
+    const imgs = {}, W = 300, H = 169; /* card size from CSS: no layout reads in the move handler */
+    let on = false, x = 0, y = 0, tx = 0, ty = 0, vx = 0, cur = null, raf = 0;
+    const get = src => {
+      let im = imgs[src];
+      if (!im) { im = imgs[src] = new Image(); im.alt = ''; im.decoding = 'async'; im.src = src; card.appendChild(im); }
+      return im;
+    };
+    /* warm every cover (640px, ~7–70 KB) while the reader approaches Writing, so hovers are instant */
+    const warm = () => list.querySelectorAll('a[data-cover]').forEach(a => { const im = get(a.dataset.cover); im.decode && im.decode().catch(() => {}); });
+    const idle = window.requestIdleCallback || (f => setTimeout(f, 200));
+    if ('IntersectionObserver' in window) {
+      const wio = new IntersectionObserver((es, o) => { if (es.some(e => e.isIntersecting)) { o.disconnect(); idle(warm); } }, { rootMargin: '900px 0px' });
+      wio.observe(list);
+    } else idle(warm);
     const loop = () => {
       const nx = x + (tx - x) * .16; vx = nx - x; x = nx; y += (ty - y) * .16;
       peek.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${Math.max(-8, Math.min(8, vx * .35)).toFixed(2)}deg)`;
-      requestAnimationFrame(loop);
+      raf = Math.abs(tx - x) + Math.abs(ty - y) > .4 ? requestAnimationFrame(loop) : 0;
     };
-    requestAnimationFrame(loop);
+    const kick = () => { if (!raf) raf = requestAnimationFrame(loop); };
+    list.addEventListener('pointermove', e => {
+      tx = e.clientX + 32 + W > innerWidth - 12 ? e.clientX - W - 32 : e.clientX + 32; ty = Math.max(76, e.clientY - H - 26);
+      kick();
+    }, { passive: true });
+    list.querySelectorAll('a[data-cover]').forEach(a => {
+      a.addEventListener('pointerenter', () => {
+        const im = get(a.dataset.cover);
+        if (cur && cur !== im) cur.classList.remove('show');
+        cur = im; requestAnimationFrame(() => cur.classList.add('show'));
+        if (!on) { x = tx; y = ty; } on = true; peek.classList.add('on'); kick();
+      });
+    });
+    list.addEventListener('pointerleave', () => { on = false; peek.classList.remove('on'); });
   }
 
   /* ticker: double the run so the loop is seamless on wide screens */
