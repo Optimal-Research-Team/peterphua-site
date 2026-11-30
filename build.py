@@ -127,7 +127,7 @@ FORWARD = """<!doctype html>
 </head><body><p>Moved to <a href="{url}">{label}</a></p></body></html>
 """
 
-forwards = {p["ghost"]: (f'{BLOG}/p/{p["substack"]}', p["title"]) for p in posts}
+forwards = {p["ghost"]: (f'{BLOG}/p/{p["substack"]}', p["title"]) for p in posts if p.get("ghost")}  # posts born on Substack have no old Ghost URL
 forwards.update({
     "about": (f"{BLOG}/about", "About · Agentic Healthcare"),
     "author/peter": (f"{SITE}/", "Peter Phua"),
