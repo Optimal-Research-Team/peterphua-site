@@ -72,7 +72,7 @@ Rules: no italics anywhere, no uppercase or letter-spaced labels, no section num
 
 ## Page order (design round, Nov 29)
 
-Hero → ticker → **About** (with the Next dinner ticket) → **Writing** (featured essay + 8 rows) → **Figures** → **On X** → **Research** → **Elsewhere** → signature. (The section numbers were dropped in the typography pass.)
+Hero (`hero.js`) → ticker → **one referral** (`film.js`) → **About** (with the Next dinner ticket) → press sheet → **Writing** (featured essay + 8 rows) → **Figures** → **On X** → **Research** → **Elsewhere** → signature. (The section numbers were dropped in the typography pass.)
 
 Each section has a small sans label (`About`, `Writing`…) in the left rail, set on the baseline of a serif title in the content column. The titles are display copy Peter approved (Nov 29) and live in `src/index.html` (`<p class="title">`):
 
