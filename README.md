@@ -45,6 +45,19 @@ The page follows the Riso Ember brand: Bone `#FAF7F3`, Ember `#FF4F00` and Char 
 
 Everything respects `prefers-reduced-motion`, which gives a static print.
 
+### The two print scenes (Dec 24, 2026)
+
+Both are plain WebGL in vanilla JS, copied to `docs/assets/` by `build.py` and addressed by a content hash (`?v=`).
+
+- **`src/hero.js`**: paperwork that prints a portrait. Every halftone dot of the two portrait plates starts as part of a faxed page, breaks away and lands in register, then the finished artwork fades in. The pointer is a lens back to the loose dots, a click shuffles the pages again, and scrolling drops the dots onto the line below (on phones, onto a line above the name, so they never cross text).
+- **`src/film.js`**: one referral, from fax to visit, played by scroll in a pinned section. The scene is painted on a 2D canvas in false colour, then a fragment shader prints it as two inks with rotated halftone dots and slight misregistration. The swinging page is a damped pendulum driven by the real scroll speed. `CAPS` times the captions, `STOPS` is where the step buttons land. `Film.bench()` renders the same painter to stills or video frames.
+- The captions are real text in an `<ol>`. With reduced motion, no JavaScript or no WebGL, the section is a plain list and the portrait is the still artwork.
+- Both loops stop off screen. Scrolling the whole scene holds 60 fps on desktop, and on a 390 px viewport at 3x with the CPU slowed four times.
+
+### The press sheet
+
+`build.py` lays every cover on one tilted sheet above Writing (`{{SHEET}}`). It is decorative and hidden from assistive tech; the rows below are the real links. It turns flat with a CSS scroll timeline where supported.
+
 ## Typography (Nov 29, second pass)
 
 Peter's note on the first round: the type looked AI-generated. The tells were a condensed display serif with one italic Ember word in every heading, numbered mono labels in tracked capitals everywhere, Ember squares in front of kickers, and very large headings. Three editorial references (Works in Progress, Craig Mod, Asterisk) point the other way: one text serif carries the hierarchy through size and weight, meta is set in sentence case without tracking, and colour stays off the type.

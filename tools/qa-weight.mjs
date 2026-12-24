@@ -46,5 +46,5 @@ if (hover === '1') {
   const coverBytes = sum([...reqs.values()].filter(r => r.bytes != null && /covers\//.test(r.url || '')));
   console.log(JSON.stringify({ firstHoverToCoverMs: shown, coverKBfetched: Math.round(coverBytes / 1024) }));
 }
-ws.close(); ch.kill(); try { fs.rmSync(prof, { recursive: true, force: true }); } catch {}
+ws.close(); await new Promise(r => { ch.once('exit', r); ch.kill(); setTimeout(r, 3000); }); try { fs.rmSync(prof, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); } catch {}
 process.exit(0);

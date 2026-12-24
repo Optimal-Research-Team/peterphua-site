@@ -9,7 +9,7 @@ The homepage is a real page about Peter. Every old Ghost address on
 peterphua.ca becomes an instant-forward page to the same post on the blog,
 so old links and search results carry over. The homepage never redirects.
 """
-import argparse, datetime, html, json, pathlib
+import argparse, datetime, hashlib, html, json, pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parent
 DOCS = ROOT / "docs"
@@ -66,6 +66,14 @@ for i, p in enumerate(posts[1:], 1):
         f'<span class="arr" aria-hidden="true">→</span></a></li>'
     )
 
+# The press sheet above Writing: every cover on one tilted sheet (decorative; the rows below are the real links).
+# Portraits take the middle cells; the last cell is the printer's colour bar.
+faces, plain = [p for p in posts if p["kind"] == "Interview"], [p for p in posts if p["kind"] != "Interview"]
+spots, cells = [5, 6, 9, 10, 2, 4, 13, 7, 1, 11, 8, 14, 3, 12, 0], {}
+for s, p in zip(spots, faces + plain):
+    cells[s] = (f'<a href="{BLOG}/p/{p["substack"]}" tabindex="-1"><img src="assets/covers/{p["substack"]}.webp" width="640" height="360" alt="" loading="lazy" decoding="async"></a>')
+sheet = "    " + "\n    ".join([cells[k] for k in sorted(cells)][:15] + ['<span class="bar"><i></i><i></i><i></i><i></i><i></i><i></i></span>'])
+
 # "On X" mini feed: pinned post first, then the newest, from data/x.json
 xd = json.loads((ROOT / "data/x.json").read_text())
 xposts = sorted(xd["posts"], key=lambda p: (p["id"] != xd.get("pinned"), -int(p["id"])))[: xd.get("show", 3)]
@@ -107,7 +115,11 @@ research_ld = json.dumps({"@context": "https://schema.org", "@graph": pld}, ensu
 FONTS_CSS = (ROOT / "src/fonts.css").read_text()  # self-hosted latin subsets in docs/assets/fonts
 
 page = (ROOT / "src/index.html").read_text()
-for k, v in {"{{FONTS_CSS}}": FONTS_CSS, "{{FEATURED}}": featured, "{{WRITING}}": "\n".join(rows), "{{XFEED}}": "\n".join(xrows), "{{X_HANDLE}}": xd["handle"],
+SCENES = ["hero.js", "film.js"]  # the two print scenes, copied to docs/assets and addressed by content hash
+VERSION = hashlib.sha1(b"".join((ROOT / "src" / n).read_bytes() for n in SCENES)).hexdigest()[:8]
+for n in SCENES:
+    (DOCS / "assets" / n).write_bytes((ROOT / "src" / n).read_bytes())
+for k, v in {"{{FONTS_CSS}}": FONTS_CSS, "{{V}}": VERSION, "{{FEATURED}}": featured, "{{WRITING}}": "\n".join(rows), "{{SHEET}}": sheet, "{{XFEED}}": "\n".join(xrows), "{{X_HANDLE}}": xd["handle"],
              "{{RESEARCH}}": "\n".join(prows), "{{RESEARCH_LD}}": research_ld,
              "{{SCHOLAR}}": rd["scholar"], "{{ORCID}}": rd["orcid"],
              "{{BLOG_HOST}}": BLOG_HOST, "{{BLOG}}": BLOG,

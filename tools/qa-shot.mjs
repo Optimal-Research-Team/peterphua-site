@@ -26,5 +26,5 @@ const box = await ev(`(() => { const r = document.querySelector(${JSON.stringify
 const r = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true, clip: { x: box.x, y: box.y, width: box.w, height: Math.min(box.h, 4000), scale: 1 } });
 fs.writeFileSync(out, Buffer.from(r.result.data, 'base64'));
 console.log(JSON.stringify({ box, logs }));
-ws.close(); ch.kill(); try { fs.rmSync(prof, { recursive: true, force: true }); } catch {}
+ws.close(); await new Promise(r => { ch.once('exit', r); ch.kill(); setTimeout(r, 3000); }); try { fs.rmSync(prof, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); } catch {}
 process.exit(0);

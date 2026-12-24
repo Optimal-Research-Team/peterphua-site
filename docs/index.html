@@ -202,7 +202,8 @@
  ]
 }
 </script>
-<script>document.documentElement.classList.add('js')</script>
+<link rel="preload" as="script" href="assets/hero.js?v=b3476e6d">
+<script>(d => { d.add('js'); if (!matchMedia('(prefers-reduced-motion: reduce)').matches && window.WebGLRenderingContext && window.IntersectionObserver) d.add('dots-on'); })(document.documentElement.classList)</script>
 <style>
 :root {
   --paper: #FAF7F3;
@@ -222,7 +223,7 @@
   --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --ease: cubic-bezier(.2, .7, .2, 1);
   --spring: cubic-bezier(.34, 1.4, .5, 1);
-  --wrap: 1040px;
+  --wrap: 1120px;
   --gutter: 24px;
   --mx: 0; --my: 0;      /* pointer, -1..1, drives live misregistration */
   color-scheme: light;
@@ -248,6 +249,9 @@ a:focus-visible { outline: 2px solid var(--ember); outline-offset: 3px; border-r
 .top { position: sticky; top: 0; z-index: 40; transition: background-color .25s var(--ease), box-shadow .25s var(--ease); }
 .top.scrolled { background: rgba(250, 247, 243, .84); -webkit-backdrop-filter: saturate(1.4) blur(14px); backdrop-filter: saturate(1.4) blur(14px); box-shadow: 0 1px 0 var(--line); }
 .top .wrap { display: flex; align-items: center; justify-content: space-between; height: 68px; }
+.roller { position: absolute; left: 0; bottom: -9px; width: 17px; height: 17px; margin-left: -8px; opacity: 0; transition: opacity .3s var(--ease); pointer-events: none; }
+.scrolled .roller { opacity: 1; }
+.roller svg { display: block; width: 100%; height: 100%; }
 .progress { position: absolute; left: 0; right: 0; bottom: -1px; height: 1.5px; background: var(--ember); transform: scaleX(var(--p, 0)); transform-origin: 0 50%; }
 .me { display: inline-flex; align-items: center; gap: 10px; font: 500 14px/1 var(--sans); letter-spacing: -.005em; color: var(--ink); }
 .me img { width: 28px; height: 28px; border-radius: 50%; display: block; box-shadow: 0 0 0 1px var(--line); transition: transform .5s var(--spring); }
@@ -261,10 +265,13 @@ a:focus-visible { outline: 2px solid var(--ember); outline-offset: 3px; border-r
 .nav .ext:hover { color: var(--ember); }
 
 /* ---------- hero ---------- */
-.hero { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr); align-items: center; gap: 56px; padding: 40px 0 112px; }
+.hero { position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr); align-items: center; gap: 48px; min-height: min(calc(100svh - 150px), 760px); padding: 32px 0 84px; }
+.hero > div { position: relative; z-index: 4; }
+/* the loose halftone dots (assets/hero.js) sit between the glow and the finished artwork, edge to edge */
+.dots { position: absolute; z-index: 1; left: calc(50% - 50vw); top: -68px; width: 100vw; height: calc(100% + 68px); pointer-events: none; }
 .kicker { margin: 0 0 20px; font: 450 15px/1.4 var(--sans); color: var(--muted); }
 h1 {
-  margin: 0 0 26px; font: 500 clamp(56px, 7.4vw, 104px)/.95 var(--display); letter-spacing: -.026em; color: var(--ink);
+  margin: 0 0 26px; font: 500 clamp(56px, 8.4vw, 120px)/.95 var(--display); letter-spacing: -.028em; color: var(--ink);
   font-feature-settings: "liga", "kern"; cursor: default; white-space: nowrap;
 }
 h1 .w { display: inline-block; white-space: nowrap; }
@@ -285,7 +292,7 @@ h1 .ch { display: inline-block; }
 .cta .sec:hover { color: var(--ink); }
 
 /* the print: a die-cut riso sticker on a slow warm glow */
-.art { position: relative; margin: 0; justify-self: end; width: 100%; max-width: 460px; aspect-ratio: 1; }
+.art { position: relative; margin: 0; justify-self: end; width: 100%; max-width: 480px; aspect-ratio: 1; }
 .glow { position: absolute; inset: -22% -26% -12% -26%; z-index: 0; pointer-events: none; }
 .glow i { position: absolute; border-radius: 50%; }
 .glow .g1 { width: 70%; height: 70%; left: 18%; top: 4%; background: radial-gradient(closest-side, rgba(255, 150, 96, .55), rgba(255, 150, 96, 0)); }
@@ -293,8 +300,10 @@ h1 .ch { display: inline-block; }
 .glow .g3 { width: 56%; height: 56%; left: 6%; top: 38%; background: radial-gradient(closest-side, rgba(255, 214, 178, .85), rgba(255, 214, 178, 0)); }
 /* perf: the shadow sits on the static paper layer (rasterised once), not on the moving group;
    the pointer vars live on #art / #sign only, so a frame restyles two elements, not the page */
-.sticker { position: absolute; inset: 0; z-index: 1;
-  -webkit-mask-image: linear-gradient(to bottom, #000 84%, transparent 100%); mask-image: linear-gradient(to bottom, #000 84%, transparent 100%);
+.sticker { position: absolute; inset: 0; z-index: 2; cursor: pointer; --hx: -99px; --hy: -99px; --hole: 0px;
+  -webkit-mask-image: linear-gradient(to bottom, #000 68%, transparent 88%), radial-gradient(circle at var(--hx) var(--hy), transparent calc(var(--hole) * .5), #000 calc(var(--hole) * 1.05 + .5px));
+  mask-image: linear-gradient(to bottom, #000 68%, transparent 88%), radial-gradient(circle at var(--hx) var(--hy), transparent calc(var(--hole) * .5), #000 calc(var(--hole) * 1.05 + .5px));
+  -webkit-mask-composite: source-in; mask-composite: intersect;
   transform: translate(calc(var(--mx) * -7px), calc(var(--my) * -5px)); }
 .sticker img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; user-select: none; -webkit-user-drag: none; }
 .sticker .pa { filter: drop-shadow(0 24px 30px rgba(120, 40, 0, .14)) drop-shadow(0 2px 3px rgba(20, 11, 7, .10)); }
@@ -316,9 +325,49 @@ h1 .ch { display: inline-block; }
 .ticker span { display: flex; align-items: center; gap: 28px; padding: 19px 14px; font: 400 clamp(22px, 2.5vw, 30px)/1 var(--text); color: var(--body); white-space: nowrap; }
 .ticker i { display: inline-block; width: .2em; height: .2em; border-radius: 50%; background: var(--ember); }
 
+/* ---------- one referral: a pinned scene that scroll plays from fax to visit (assets/film.js).
+   Without the script, or with reduced motion, it is a plain list of the same six lines ---------- */
+.film { position: relative; }
+.film-stage { max-width: calc(var(--wrap) + var(--gutter) * 2); margin: 0 auto; padding: 72px var(--gutter); }
+.film-stage canvas, .film-nav { display: none; }
+.film-caps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 40px; }
+.film-caps b { display: block; font: 500 clamp(30px, 3.5vw, 52px)/1.03 var(--display); letter-spacing: -.02em; color: var(--ink); text-wrap: balance; }
+.film-caps span { display: block; margin-top: 14px; max-width: 26em; font: 400 19px/1.45 var(--text); color: var(--body); text-wrap: pretty; }
+.film.ready { height: calc(100svh + 12 * 40svh); }
+.ready .film-stage { position: sticky; top: 0; height: 100svh; max-width: none; padding: 0; overflow: hidden; }
+.ready .film-stage canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
+.ready .film-caps { display: block; }
+.ready .film-caps li { position: absolute; z-index: 1; left: max(var(--gutter), calc(50vw - 640px)); bottom: 15svh; width: min(25vw, 330px); opacity: 0; transform: translateY(18px); transition: opacity .22s var(--ease), transform .22s var(--ease); pointer-events: none; }
+.ready .film-caps li.on { opacity: 1; transform: none; transition: opacity .5s var(--ease) .12s, transform .6s var(--ease) .12s; }
+.ready .film-caps li.last { inset: 0; width: auto; display: grid; place-content: center; padding: 0 var(--gutter); text-align: center; }
+.ready .film-caps li.last b { max-width: 13.5em; font-size: clamp(38px, 6.1vw, 92px); line-height: 1; letter-spacing: -.028em; }
+.ready .film-nav { position: absolute; z-index: 2; right: max(var(--gutter), calc(50vw - 640px)); bottom: 26px; display: flex; align-items: center; gap: 26px; transition: opacity .3s var(--ease); }
+.film-nav button, .film-nav a { position: relative; padding: 10px 0 13px; border: 0; background: none; font: 500 14px/1 var(--sans); letter-spacing: -.005em; color: var(--muted); cursor: pointer; transition: color .15s var(--ease); }
+.film-nav button::after { content: ""; position: absolute; left: 0; right: 0; bottom: 4px; height: 2px; background: var(--ember); transform: scaleX(0); transform-origin: 0 50%; transition: transform .35s var(--ease); }
+.film-nav button:hover, .film-nav a:hover, .film-nav button[data-on] { color: var(--ink); }
+.film-nav button[data-on]::after { transform: none; }
+.film-nav button:focus-visible { outline: 2px solid var(--ember); outline-offset: 2px; border-radius: 2px; }
+.film-nav a { margin-left: 6px; padding-left: 22px; border-left: 1px solid var(--line-strong); }
+.drench .film-nav, .wide .film-nav:not(:focus-within) { opacity: 0; pointer-events: none; }
+.film:not(.ready) .film-caps .last { grid-column: 1 / -1; max-width: 900px; }
+.film-caps .nb { font-style: normal; white-space: nowrap; }
+.ready .film-caps li.all { width: auto; padding: 26px 34px 28px 28px; background: #FFFCF8; border: 1.5px solid var(--ink); box-shadow: 8px 8px 0 var(--ember); }
+@media (max-width: 899px), (max-aspect-ratio: 105/100) {
+  .film.ready { height: calc(100svh + 12 * 34svh); }
+  .ready .film-caps li { left: var(--gutter); right: var(--gutter); bottom: auto; top: 71.5svh; width: auto; max-width: 560px; }
+  .film-caps b { font-size: clamp(29px, 8vw, 46px); }
+  .film-caps span { margin-top: 9px; font-size: 17.5px; line-height: 1.4; }
+  .ready .film-caps li.last { max-width: none; top: 0; }
+  .ready .film-caps li.all { right: auto; top: 68svh; padding: 18px 24px 20px 20px; margin-right: calc(var(--gutter) + 8px); }
+  .ready .film-caps li.last b { font-size: clamp(42px, 12.4vw, 84px); }
+  .ready .film-nav { left: var(--gutter); right: var(--gutter); bottom: max(12px, env(safe-area-inset-bottom)); justify-content: space-between; gap: 0; }
+  .film-nav a { padding-left: 14px; margin: 0; }
+}
+
 /* ---------- sections ---------- */
 .block { display: grid; grid-template-columns: 200px minmax(0, 1fr); column-gap: 40px; padding: 60px 0 68px; border-top: 1px solid var(--line); }
-.ticker + .wrap .block:first-child { border-top: 0; }
+.film + .wrap .block:first-child { border-top: 0; }
+.block { scroll-margin-top: 60px; }
 .block > .label { grid-column: 1; grid-row: 1; align-self: baseline; }
 .block > .title { grid-column: 2; grid-row: 1; align-self: baseline; }  /* label sits on the title's baseline */
 .block > .body { grid-column: 2; min-width: 0; }
@@ -354,7 +403,7 @@ h1 .ch { display: inline-block; }
 .rows .arr { color: var(--faint); transition: transform .22s var(--ease), color .12s var(--ease); justify-self: end; }
 
 .posts a { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto 18px; align-items: baseline; gap: 18px; padding: 17px 0; }
-.posts .n { font: 450 13px/1 var(--sans); color: var(--faint); font-variant-numeric: tabular-nums; transition: color .2s var(--ease); }
+.posts .n { font: 450 13px/1 var(--sans); color: var(--muted); font-variant-numeric: tabular-nums; transition: color .2s var(--ease); }
 .posts .t { color: var(--ink); font: 400 20.5px/1.32 var(--text); transition: color .12s var(--ease), transform .3s var(--ease); }
 .posts .t small { display: block; margin-top: 4px; font: 400 14.5px/1.45 var(--sans); color: var(--muted); }
 .posts .m { display: flex; gap: 12px; font: 400 13.5px/1 var(--sans); color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -365,6 +414,26 @@ h1 .ch { display: inline-block; }
 .more { margin: 22px 0 0; font-size: 15px; }
 .pubs a { grid-template-columns: minmax(0, 1fr) auto 18px; }
 .pubs .t { font-size: 19px; }
+
+/* ---------- the press sheet: every cover on one uncut sheet, tilted back and turning flat as it scrolls by ---------- */
+.press { position: relative; height: clamp(430px, 50vw, 760px); overflow: hidden; perspective: 1500px; border-block: 1px solid var(--line); background: #F3EDE5; }
+.sheet { position: absolute; left: 50%; top: 50%; width: max(1500px, 118vw); margin-left: calc(max(1500px, 118vw) / -2); display: grid; grid-template-columns: repeat(4, 1fr); gap: 26px; padding: 44px; background: var(--paper); box-shadow: 0 0 0 1.5px var(--ink), 14px 14px 0 1.5px var(--ember);
+  translate: 0 -50%; transform: rotateX(38deg) rotateZ(-14deg); }
+.sheet a { position: relative; display: block; aspect-ratio: 16 / 9; transition: transform .3s var(--ease), box-shadow .3s var(--ease); }
+.sheet a::before, .sheet a::after { content: ""; position: absolute; inset: -13px; pointer-events: none;      /* crop marks at each corner */
+  background: linear-gradient(var(--ink), var(--ink)) 13px 0 / 1px 8px, linear-gradient(var(--ink), var(--ink)) 0 13px / 8px 1px, linear-gradient(var(--ink), var(--ink)) calc(100% - 13px) 100% / 1px 8px, linear-gradient(var(--ink), var(--ink)) 100% calc(100% - 13px) / 8px 1px; background-repeat: no-repeat; opacity: .55; }
+.sheet a::after { transform: scaleX(-1); }
+.sheet img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.sheet .bar { display: grid; grid-template-columns: repeat(6, 1fr); align-self: stretch; }
+.sheet .bar i:nth-child(1) { background: var(--ember); } .sheet .bar i:nth-child(2) { background: radial-gradient(circle, var(--ember) 2.6px, transparent 3px) 0 0 / 7px 7px; } .sheet .bar i:nth-child(3) { background: radial-gradient(circle, var(--ember) 1.5px, transparent 1.9px) 0 0 / 7px 7px; }
+.sheet .bar i:nth-child(4) { background: var(--ink); } .sheet .bar i:nth-child(5) { background: radial-gradient(circle, var(--ink) 2.6px, transparent 3px) 0 0 / 7px 7px; } .sheet .bar i:nth-child(6) { background: radial-gradient(circle, var(--ink) 1.5px, transparent 1.9px) 0 0 / 7px 7px; }
+@media (hover: hover) and (pointer: fine) { .sheet a:hover { transform: translate(-7px, -7px); box-shadow: 7px 7px 0 var(--ember); z-index: 1; } }
+@media (max-width: 899px) { .press { height: 440px; perspective: 1100px; } .sheet { width: 1040px; margin-left: -520px; gap: 20px; padding: 30px; } }
+@supports (animation-timeline: view()) { @media (prefers-reduced-motion: no-preference) {
+  .press { view-timeline: --press block; }
+  .sheet { animation: feed linear both; animation-timeline: --press; }
+  @keyframes feed { from { transform: translateY(24%) rotateX(62deg) rotateZ(-30deg) scale(1.08); } to { transform: translateY(-20%) rotateX(14deg) rotateZ(-5deg) scale(1.02); } }
+} }
 
 /* ---------- prints: images that start as a two-plate riso halftone and print into colour ----------
    The plates are built by JS once the image has loaded: each is the image in grey, blurred, screened
@@ -594,9 +663,10 @@ html:not(.js) .print > img[data-src] { display: none; }
   .glow .g1 { animation: drift1 16s ease-in-out infinite alternate; }
   .glow .g2 { animation: drift2 19s ease-in-out infinite alternate; }
   .glow .g3 { animation: drift3 22s ease-in-out infinite alternate; }
-  .js .sticker { animation: stick 1.1s var(--spring) .2s both; }
-  .js .sticker .em { animation: land-e 1.1s var(--ease) .45s both; }
-  .js .sticker .ik { animation: land-k 1.2s var(--ease) .6s both; }
+  .dots-on .sticker { opacity: 0; }                       /* hero.js fades the artwork in once the dots have landed */
+  .js:not(.dots-on) .sticker { animation: stick 1.1s var(--spring) .2s both; }
+  .js:not(.dots-on) .sticker .em { animation: land-e 1.1s var(--ease) .45s both; }
+  .js:not(.dots-on) .sticker .ik { animation: land-k 1.2s var(--ease) .6s both; }
   @keyframes stick { from { opacity: 0; translate: 0 18px; scale: 1.05; rotate: -3deg; } 40% { opacity: 1; } to { opacity: 1; translate: 0 0; scale: 1; rotate: 0deg; } }
   @keyframes drift1 { to { translate: 9% 6%; scale: 1.08; } }
   @keyframes drift2 { to { translate: -12% -8%; scale: .92; } }
@@ -625,7 +695,7 @@ html:not(.js) .print > img[data-src] { display: none; }
 
 /* ---------- small screens ---------- */
 @media (max-width: 899px) {
-  .hero { grid-template-columns: 1fr; gap: 34px; padding: 30px 0 84px; }
+  .hero { grid-template-columns: 1fr; gap: 44px; min-height: 0; padding: 22px 0 64px; }
   .art { order: -1; justify-self: start; width: min(74vw, 330px); margin-left: 6px; }
   .block { grid-template-columns: 1fr; padding: 46px 0 52px; }
   .block > .label, .block > .title { grid-row: auto; align-self: start; }
@@ -697,12 +767,16 @@ html:not(.js) .print > img[data-src] { display: none; }
   <div class="wrap">
     <a class="me" href="./" aria-label="Peter Phua, home"><img src="assets/avatar-96.jpg" width="28" height="28" alt=""><span>peterphua.ca</span></a>
     <nav class="nav" aria-label="Sections">
+      <a class="hide-s" href="#about">About</a>
       <a class="hide-s" href="#writing">Writing</a>
+      <a class="hide-s" href="#figures">Figures</a>
+      <a class="hide-s" href="#research">Research</a>
       <a class="hide-s" href="#elsewhere">Elsewhere</a>
       <a class="ext" href="https://www.agentic-healthcare.ca/">Blog ↗</a>
     </nav>
   </div>
   <div class="progress" aria-hidden="true"></div>
+  <div class="roller" aria-hidden="true"><svg viewBox="0 0 34 34"><circle cx="17" cy="17" r="17" fill="#FAF7F3"/><g fill="#FF4F00"><rect x="13" y="1.5" width="8" height="11" rx="4"/><rect x="13" y="21.5" width="8" height="11" rx="4"/><rect x="1.5" y="13" width="11" height="8" rx="4"/><rect x="21.5" y="13" width="11" height="8" rx="4"/><circle cx="17" cy="17" r="4.6"/></g></svg></div>
 </header>
 
 <main>
@@ -740,6 +814,25 @@ html:not(.js) .print > img[data-src] { display: none; }
     <span>Physician <i></i> CMO, Inference Health <i></i> Agentic Healthcare <i></i> The Front Desk <i></i> Uncharted dinners <i></i></span>
   </div></div>
 
+  <section class="film" id="one-referral" aria-labelledby="film-h">
+    <h2 class="vh" id="film-h">One referral, from fax to visit</h2>
+    <div class="film-stage">
+      <canvas aria-hidden="true"></canvas>
+      <ol class="film-caps">
+        <li><b>It starts with a fax.</b><span>A family doctor sends a referral. It joins the pile.</span></li>
+        <li><b>An agent reads it.</b><span>Reason, urgency, medications. The <i class="nb">X-ray</i> isn’t attached.</span></li>
+        <li><b>It chases what’s missing.</b><span>One call to the imaging clinic, and the <i class="nb">X-ray</i> is in the chart.</span></li>
+        <li><b>It books the visit.</b><span>A slot opens on Thursday. The patient says yes.</span></li>
+        <li><b>The decision stays human.</b><span>The agents bring information, then leave the room.</span></li>
+        <li class="all"><b>Now every referral.</b><span>An illustration of the idea in the essays.</span></li>
+        <li class="last"><b>There’s an enormous opportunity to essentially solve the healthcare crisis in Canada.</b></li>
+      </ol>
+      <div class="film-nav" role="group" aria-label="Jump to a step">
+        <button type="button">Fax</button><button type="button">Read</button><button type="button">Chase</button><button type="button">Book</button><button type="button">Visit</button><button type="button">All</button><a href="#about">Skip</a>
+      </div>
+    </div>
+  </section>
+
   <div class="wrap">
     <section class="block" id="about" aria-labelledby="about-h">
       <h2 class="label reveal" id="about-h">About</h2>
@@ -769,7 +862,7 @@ html:not(.js) .print > img[data-src] { display: none; }
               <p class="tk-q">What does a 10x better system for referral management look like?</p>
               <dl class="tk-f">
                 <div><dt>City</dt><dd>Toronto</dd></div>
-                <div><dt>Date</dt><dd>To be announced</dd></div>
+                <div><dt>Date</dt><dd>Feb 4, 2027</dd></div>
                 <div><dt>Seats</dt><dd>16</dd></div>
               </dl>
               <p class="tk-cta"><a class="tk-btn" href="https://luma.com/sutoglpm">Request a seat <span class="arr" aria-hidden="true">↗</span></a><a class="tk-site" href="https://uncharteddinners.ca/">uncharteddinners.ca ↗</a></p>
@@ -779,6 +872,28 @@ html:not(.js) .print > img[data-src] { display: none; }
       </div>
     </section>
 
+  </div>
+
+  <div class="press" aria-hidden="true"><div class="sheet">
+    <a href="https://www.agentic-healthcare.ca/p/what-is-agentic-healthcare" tabindex="-1"><img src="assets/covers/what-is-agentic-healthcare.webp" width="640" height="360" alt="" loading="lazy" decoding="async"></a>
+    <a href="https://www.agentic-healthcare.ca/p/ai-agents-will-solve-the-problem" tabindex="-1"><img src="assets/covers/ai-agents-will-solve-the-problem.webp" width="640" height="360" alt="" loading="lazy" decoding="async"></a>
+    <a href="https://www.agentic-healthcare.ca/p/the-front-desk-dr-mohammed-loubani" tabindex="-1"><img src="assets/covers/the-front-desk-dr-mohammed-loubani.webp" width="640" height="360" alt="" loading="lazy" decoding="async"></a>
+    <a href="https://www.agentic-healthcare.ca/p/voice-is-the-universal-interface" tabindex="-1"><img src="assets/covers/voice-is-the-universal-interface.webp" width="640" height="360" alt="" loading="lazy" decoding="async"></a>
+    <a href="https://www.agentic-healthcare.ca/p/the-digital-front-door-in-healthcare" tabindex="-1"><img src="assets/covers/the-digital-front-door-in-healthcare.webp" width="640" height="360" alt="" loading="lazy" decoding="async"></a>
+    <a href="https://www.agentic-healthcare.ca/p/the-front-desk-alvin-cheng" tabindex="-1"><img src="assets/covers/the-front-desk-alvin-cheng.webp" width="640" height="360" alt="" loading="lazy" decoding="async"></a>
+    <a href="https://www.agentic-healthcare.ca/p/the-policy-desk-nadeem-esmail" tabindex="-1"><img src="assets/covers/the-policy-desk-nadeem-esmail.webp" width="640" height="360" alt="" loading="lazy" decoding="async"></a>
+    <a href="https://www.agentic-healthcare.ca/p/ai-agents-for-increasing-physician" tabindex="-1"><img src="assets/covers/ai-agents-for-increasing-physician.webp" width="640" height="360" alt="" loading="lazy" decoding="async"></a>
+    <a href="https://www.agentic-healthcare.ca/p/canada-has-a-severe-shortage-of-ai" tabindex="-1"><img src="assets/covers/canada-has-a-severe-shortage-of-ai.webp" width="640" height="360" alt="" loading="lazy" decoding="async"></a>
+    <a href="https://www.agentic-healthcare.ca/p/the-front-desk-dr-sohail-gandhi" tabindex="-1"><img src="assets/covers/the-front-desk-dr-sohail-gandhi.webp" width="640" height="360" alt="" loading="lazy" decoding="async"></a>
+    <a href="https://www.agentic-healthcare.ca/p/the-front-desk-dr-ilan-shahin" tabindex="-1"><img src="assets/covers/the-front-desk-dr-ilan-shahin.webp" width="640" height="360" alt="" loading="lazy" decoding="async"></a>
+    <a href="https://www.agentic-healthcare.ca/p/canada-needs-a-national-healthcare" tabindex="-1"><img src="assets/covers/canada-needs-a-national-healthcare.webp" width="640" height="360" alt="" loading="lazy" decoding="async"></a>
+    <a href="https://www.agentic-healthcare.ca/p/large-language-models-are-very-good" tabindex="-1"><img src="assets/covers/large-language-models-are-very-good.webp" width="640" height="360" alt="" loading="lazy" decoding="async"></a>
+    <a href="https://www.agentic-healthcare.ca/p/the-front-desk-dr-kyle-fortinsky" tabindex="-1"><img src="assets/covers/the-front-desk-dr-kyle-fortinsky.webp" width="640" height="360" alt="" loading="lazy" decoding="async"></a>
+    <a href="https://www.agentic-healthcare.ca/p/we-have-a-healthcare-ai-diffusion" tabindex="-1"><img src="assets/covers/we-have-a-healthcare-ai-diffusion.webp" width="640" height="360" alt="" loading="lazy" decoding="async"></a>
+    <span class="bar"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+  </div></div>
+
+  <div class="wrap">
     <section class="block" id="writing" aria-labelledby="writing-h">
       <h2 class="label reveal" id="writing-h">Writing</h2>
       <p class="title">Agentic Healthcare</p>
@@ -908,6 +1023,18 @@ html:not(.js) .print > img[data-src] { display: none; }
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
 
+  /* the two print scenes load on their own: the hero at once, the film once the page has settled.
+     If either can't run, the page falls back to the still artwork and the plain list */
+  const load = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+  const root = document.documentElement, plain = () => { root.classList.remove('dots-on'); document.querySelector('.sticker').style.opacity = ''; };
+  if (root.classList.contains('dots-on')) {
+    const late = setTimeout(plain, 5000), hero = document.querySelector('.hero');
+    load('assets/hero.js?v=b3476e6d').then(() => { if (!Hero.mount(hero, { fine, quick: scrollY > innerHeight, done: () => clearTimeout(late), fail: plain })) plain(); }).catch(plain);
+    const film = document.querySelector('.film'), roll = () => load('assets/film.js?v=b3476e6d').then(() => { if (!Film.mount(film)) throw 0; }).catch(() => film.classList.remove('ready'));
+    /* the pinned scene is tall: claim its height before anyone scrolls past it, so nothing below jumps */
+    film.classList.add('ready'); document.readyState === 'complete' ? roll() : addEventListener('load', roll, { once: true });
+  }
+
   /* split the name into letters for the print-in (text stays in the DOM for readers and search) */
   const h1 = document.getElementById('name');
   let c = 0;
@@ -918,11 +1045,12 @@ html:not(.js) .print > img[data-src] { display: none; }
   if (!still) h1.addEventListener('pointerenter', () => { h1.classList.remove('jit'); void h1.offsetWidth; h1.classList.add('jit'); });
 
   /* sticky bar + progress */
-  const top = document.getElementById('top'), bar = top.querySelector('.progress');
+  const top = document.getElementById('top'), bar = top.querySelector('.progress'), roller = top.querySelector('.roller');
   const onScroll = () => {
     const y = scrollY, max = document.documentElement.scrollHeight - innerHeight;
     top.classList.toggle('scrolled', y > 12);
-    bar.style.setProperty('--p', max > 0 ? Math.min(1, y / max).toFixed(4) : 0);
+    const p = max > 0 ? Math.min(1, Math.max(0, y / max)) : 0;
+    bar.style.setProperty('--p', p.toFixed(4)); roller.style.transform = `translateX(${(p * innerWidth).toFixed(1)}px) rotate(${still ? 0 : (p * innerWidth / 8.5).toFixed(3)}rad)`;
   };
   addEventListener('scroll', onScroll, { passive: true }); onScroll();
 
