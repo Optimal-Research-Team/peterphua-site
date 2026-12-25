@@ -115,7 +115,7 @@ research_ld = json.dumps({"@context": "https://schema.org", "@graph": pld}, ensu
 FONTS_CSS = (ROOT / "src/fonts.css").read_text()  # self-hosted latin subsets in docs/assets/fonts
 
 page = (ROOT / "src/index.html").read_text()
-SCENES = ["hero.js", "film.js"]  # the two print scenes, copied to docs/assets and addressed by content hash
+SCENES = ["hero.js", "film.js", "scenes.js"]  # the print scenes, copied to docs/assets and addressed by content hash
 VERSION = hashlib.sha1(b"".join((ROOT / "src" / n).read_bytes() for n in SCENES)).hexdigest()[:8]
 for n in SCENES:
     (DOCS / "assets" / n).write_bytes((ROOT / "src" / n).read_bytes())

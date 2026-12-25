@@ -31,7 +31,7 @@
   const rnd = n => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
 
   /* ---------- the beats ---------- */
-  const END = 12;
+  const END = 12, LAST = 10.42, LEAD = .15;             // the page plays 0 to LAST; the ember close (to END) is only in the videos. LEAD: starts this many screens before it pins
   const CAPS = [[-1, 1.75], [1.95, 3.5], [3.85, 5.65], [6, 7.68], [8.02, 9.5], [9.72, 10.5], [10.95, 99]];
   const STOPS = [.95, 2.95, 5.5, 7.3, 9.2, 10.3];       // where the progress buttons land
 
@@ -486,9 +486,9 @@ void main(){
       src.width = canvas.width = Math.round(W * px); src.height = canvas.height = Math.round(H * px); pt.drop();
       top = sec.getBoundingClientRect().top + scrollY; span = Math.max(1, sec.offsetHeight - H); hold = 0;
     };
-    const goal = () => clamp((scrollY - top) / span * END, -1.2, END);
+    const goal = () => clamp((scrollY - top + H * LEAD) / (span + H * LEAD) * LAST, -1.2, LAST);
     const say = p => {
-      const i = CAPS.findIndex(([a, b]) => p >= a && p < b); if (i !== cap) { cap = i; caps.forEach((c, j) => c.classList.toggle('on', j === i)); stage.classList.toggle('drench', i === 6); }
+      const i = CAPS.findIndex(([a, b]) => p >= a && p < b); if (i !== cap) { cap = i; caps.forEach((c, j) => c.classList.toggle('on', j === i)); }
       stage.classList.toggle('wide', p > 9.9);
       let s = 0; for (let j = 0; j < STOPS.length; j++) if (p >= CAPS[j][0]) s = j;  // the lit step follows the caption
       stops.forEach((b, j) => b.toggleAttribute('data-on', j === s && p > -.2)); if (fillBar) fillBar.style.transform = `scaleX(${clamp(p / STOPS[STOPS.length - 1]).toFixed(4)})`;
@@ -498,14 +498,14 @@ void main(){
       const g = goal(); if (cur === null) cur = g; const was = cur; cur += (g - cur) * (1 - Math.exp(-dt * 8.5)); if (Math.abs(g - cur) < .0004) cur = g;
       clock += dt; sim.step(pt.agentX(cur), dt || .016); say(cur);
       // at rest the print only needs a slow idle: 30 frames a second, fewer once the last line is up
-      const still = was === cur && Math.abs(sim.w) < .02; hold += dt; if (still && hold < (cur >= 11.6 ? .5 : .03)) return; hold = 0;
+      const still = was === cur && Math.abs(sim.w) < .02; hold += dt; if (still && hold < .03) return; hold = 0;
       pt.frame(W, H, cur, clock, sim, px); print(src, px);
     };
     const wake = v => { live = v; if (v && !raf) { last = 0; raf = requestAnimationFrame(loop); } };
     size(); let rs = 0; addEventListener('resize', () => { cancelAnimationFrame(rs); rs = requestAnimationFrame(() => { if (stage.clientWidth !== W || Math.abs(stage.clientHeight - H) > 1) size(); else top = sec.getBoundingClientRect().top + scrollY; }); });
     if ('ResizeObserver' in window) new ResizeObserver(() => { top = sec.getBoundingClientRect().top + scrollY; }).observe(document.body);
     canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); wake(false); sec.classList.add('plain'); });
-    stops.forEach((b, j) => b.addEventListener('click', () => scrollTo({ top: top + STOPS[j] / END * span, behavior: 'smooth' })));
+    stops.forEach((b, j) => b.addEventListener('click', () => scrollTo({ top: top - H * LEAD + STOPS[j] / LAST * (span + H * LEAD), behavior: 'smooth' })));
     new IntersectionObserver(es => wake(es[0].isIntersecting && !document.hidden), { rootMargin: '120px 0px' }).observe(stage);
     document.addEventListener('visibilitychange', () => { const r = stage.getBoundingClientRect(); wake(!document.hidden && r.bottom > 0 && r.top < innerHeight); });
     Promise.all(['500 40px "Newsreader Display"', '600 20px Inter', '450 20px Inter'].map(f => document.fonts.load(f))).then(() => { pt.drop(); hold = 9; });
@@ -514,5 +514,5 @@ void main(){
   }
   /* still frames and video use the same painter: Film.bench(canvas, W, H, px) -> (p, t, dt) => draws */
   const bench = (canvas, W, H, px) => { const s = document.createElement('canvas'); s.width = canvas.width = Math.round(W * px); s.height = canvas.height = Math.round(H * px); const c = s.getContext('2d', { alpha: false }), pr = printer(canvas, true), pt = painter(c), sim = pendulum(); return (p, t, dt = 0) => { sim.step(pt.agentX(p), dt); pt.frame(W, H, p, t, sim, px); pr(s, px); }; };
-  window.Film = { mount, bench, END };
+  window.Film = { mount, bench, printer, END };
 })();

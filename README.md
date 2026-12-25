@@ -45,14 +45,16 @@ The page follows the Riso Ember brand: Bone `#FAF7F3`, Ember `#FF4F00` and Char 
 
 Everything respects `prefers-reduced-motion`, which gives a static print.
 
-### The two print scenes (Dec 24, 2026)
+### The print scenes (Dec 24–25, 2026)
 
-Both are plain WebGL in vanilla JS, copied to `docs/assets/` by `build.py` and addressed by a content hash (`?v=`).
+All are plain WebGL in vanilla JS, copied to `docs/assets/` by `build.py` and addressed by a content hash (`?v=`).
 
 - **`src/hero.js`**: paperwork that prints a portrait. Every halftone dot of the two portrait plates starts as part of a faxed page, breaks away and lands in register, then the finished artwork fades in. The pointer is a lens back to the loose dots, a click shuffles the pages again, and scrolling drops the dots onto the line below (on phones, onto a line above the name, so they never cross text).
 - **`src/film.js`**: one referral, from fax to visit, played by scroll in a pinned section. The scene is painted on a 2D canvas in false colour, then a fragment shader prints it as two inks with rotated halftone dots and slight misregistration. The swinging page is a damped pendulum driven by the real scroll speed. `CAPS` times the captions, `STOPS` is where the step buttons land. `Film.bench()` renders the same painter to stills or video frames.
+- **`src/scenes.js`**: two small scenes on the film's press (`Film.printer`). `nerve`: axons regrow across a repaired gap beside the papers; scrolling grows them, the pointer bends them, a tap cuts and regrows. `close`: the end of the page fills with ember.
+- On the page the film plays beats 0 to `LAST` over 2.4 screens of scroll; the ember ending after that is only in the videos. `film.js` and `scenes.js` load when the first of them is about a screen and a half away.
 - The captions are real text in an `<ol>`. With reduced motion, no JavaScript or no WebGL, the section is a plain list and the portrait is the still artwork.
-- Both loops stop off screen. Scrolling the whole scene holds 60 fps on desktop, and on a 390 px viewport at 3x with the CPU slowed four times.
+- Every loop stops off screen. Scrolling the whole scene holds 60 fps on desktop, and on a 390 px viewport at 3x with the CPU slowed four times.
 
 ### The press sheet
 
@@ -72,7 +74,9 @@ Rules: no italics anywhere, no uppercase or letter-spaced labels, no section num
 
 ## Page order (design round, Nov 29)
 
-Hero (`hero.js`) → ticker → **one referral** (`film.js`) → **About** (with the Next dinner ticket) → press sheet → **Writing** (featured essay + 8 rows) → **Figures** → **On X** → **Research** → **Elsewhere** → signature. (The section numbers were dropped in the typography pass.)
+Hero (`hero.js`) → ticker → **About** → press sheet → **Writing** (featured essay + rows) → one referral (`film.js`) → **Dinners** (the Next dinner ticket) → **Figures** → **On X** → **Research** (with the nerve) → **Elsewhere** → the ember close with the signature.
+
+The rule for where motion goes (Peter, Dec 25, 2026: balance the animations with the content): each scene sits beside the content it is about, no two scenes sit back to back, and the reader reaches real content within one screen. The film introduces the dinner on fixing the referral; the nerve belongs to the papers; the closing line is the end of the page, not the end of the film. (The section numbers were dropped in the typography pass.)
 
 Each section has a small sans label (`About`, `Writing`…) in the left rail, set on the baseline of a serif title in the content column. The titles are display copy Peter approved (Nov 29) and live in `src/index.html` (`<p class="title">`):
 
@@ -83,15 +87,16 @@ Each section has a small sans label (`About`, `Writing`…) in the left rail, se
 | Figures | The essays, in motion |
 | On X | In brief |
 | Research | Peripheral nerves |
+| Dinners | Uncharted |
 | Elsewhere | Find me online |
 
 ### Featured essay (`{{FEATURED}}`, built from `posts.json[0]`)
 
 The newest post sits above the rows as a print: its cover with an Ember offset plate and registration marks (desktop), a kicker (`Latest essay` + date), the title in Newsreader Display, the subtitle in Newsreader Text, and `Read ↗`. On desktop it breaks out of the content column to span the whole width (cover 58%, text 42%); below 900 px it stacks with the cover on top, so phones now see a cover. The whole card is one link (a stretched link on the title, so screen readers hear the title, not the whole card).
 
-### Next dinner ticket (About)
+### Next dinner ticket (Dinners)
 
-A die-cut ticket: the notches are cut with a CSS mask, and the Ember plate behind it is a second element with the same mask (so it needs no filter). The stub sits left on desktop, so it alternates with the featured essay (image left); on phones the illustration stacks on top with a horizontal perforation. Content: `Next dinner · Uncharted No. 01`, `Fixing the referral`, the question, City Toronto / Date To be announced / Seats 16, **Request a seat** → `https://luma.com/sutoglpm`, and `uncharteddinners.ca`.
+A die-cut ticket: the notches are cut with a CSS mask, and the Ember plate behind it is a second element with the same mask (so it needs no filter). The stub sits left on desktop, so it alternates with the featured essay (image left); on phones the illustration stacks on top with a horizontal perforation. Content: `Next dinner · Uncharted No. 01`, `Fixing the referral`, the question, City Toronto / Date Feb 4, 2027 / Seats 16, **Request a seat** → `https://luma.com/sutoglpm`, and `uncharteddinners.ca`.
 
 **No date or venue is shown on purpose.** The Luma date is a placeholder and the venue isn't booked. When they're confirmed, edit the `.tk-f` fields in `src/index.html` and rebuild.
 
